@@ -5,6 +5,7 @@ import { AuthenticationContext } from '../../../services/auth/authentication.con
 import { usersApi } from '../../../services/api/usersApi';
 import ToggleTheme from '../../../shared/toggleTheme/ToggleTheme.jsx';
 import DashboardNav from '../dashboardNav/DashboardNav';
+import MobileBottomNav from '../mobileBottomNav/MobileBottomNav';
 import ProfileMenu from '../profileMenu/ProfileMenu';
 import { ROLES } from '../../../services/consts/roles';
 import './DashboardLayout.css';
@@ -96,6 +97,7 @@ const DashboardLayout = () => {
 
         <Outlet />
       </section>
+      <MobileBottomNav role={user?.role} />
     </main>
   );
 };

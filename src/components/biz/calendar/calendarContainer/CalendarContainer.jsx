@@ -5,6 +5,8 @@ import { useDashboardData } from '../../../services/data/dashboardData.context';
 import { getStatusClass } from '../../appointments/Appointments.data';
 import MonthView from '../monthView/MonthView';
 import WeekView from '../weekView/WeekView';
+import MobileCalendarView from '../mobileCalendarView/MobileCalendarView';
+import { useIsMobile } from '../../../services/hooks/useIsMobile';
 import { addDays, addMonths, formatMonthTitle, getDateKey, getMonday, isSameDate, pad } from '../Calendar.data';
 import { MONTH_NAMES } from '../../../services/consts/calendarConsts';
 import '../../appointments/appointments.css';
@@ -13,6 +15,7 @@ import '../../dashboard/dashboard.css';
 const CalendarContainer = () => {
   const { user } = useContext(AuthenticationContext);
   const { appointments, loading, error } = useDashboardData();
+  const isMobile = useIsMobile(768);
   const [today] = useState(() => new Date());
   const [viewMode, setViewMode] = useState('week');
   const [cursorDate, setCursorDate] = useState(today);
@@ -72,6 +75,34 @@ const CalendarContainer = () => {
       ? 'Este mes'
       : 'Esta semana'
     : 'Volver';
+
+  if (isMobile) {
+    return (
+      <section className="dashboard-content">
+        {error && (
+          <Alert className="dashboard-message dashboard-message--error" variant="danger">
+            {error}
+          </Alert>
+        )}
+        {loading ? (
+          <p className="appointments-calendar__empty">Cargando turnos...</p>
+        ) : (
+          <MobileCalendarView
+            viewMode={viewMode}
+            onViewModeChange={setViewMode}
+            cursorDate={cursorDate}
+            selectedDate={selectedDate}
+            today={today}
+            appointmentsByDate={appointmentsByDate}
+            onDateChange={selectDate}
+            onMovePeriod={movePeriod}
+            onGoToday={() => selectDate(today)}
+            userRole={user?.role}
+          />
+        )}
+      </section>
+    );
+  }
 
   return (
     <section className="dashboard-content">

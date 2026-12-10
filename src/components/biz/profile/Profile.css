@@ -290,3 +290,30 @@
   border-color: rgba(37, 99, 235, 0.3);
   color: #1e40af;
 }
+
+@media (max-width: 620px) {
+  .profile-panel-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .profile-inline-editor {
+    flex-wrap: wrap;
+  }
+
+  .profile-inline-editor .form-control {
+    min-width: 0;
+    flex: 1 1 180px;
+    font-size: 16px;
+  }
+
+  .profile-inline-time {
+    flex: 1 1 130px;
+    min-width: 120px;
+  }
+
+  .profile-inline-actions .app-button {
+    flex: 1 1 auto;
+  }
+}

@@ -37,11 +37,11 @@ const AddLawyerRow = ({ caseId, assignedIds, lawyers, onAdded, onError }) => {
   };
 
   return (
-    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+    <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
       <Form.Select
         value={selectedId}
         onChange={(e) => setSelectedId(e.target.value)}
-        style={{ flex: 1 }}
+        style={{ flex: '1 1 200px', minWidth: 0 }}
         aria-label="Seleccionar abogado para agregar"
       >
         <option value="">Seleccionar abogado...</option>
@@ -238,7 +238,14 @@ const CasePage = () => {
               return (
                 <li
                   key={lid}
-                  style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: 8,
+                    marginBottom: 8,
+                  }}
                 >
                   <span>
                     {lawyer?.name ?? lid}

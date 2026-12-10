@@ -115,9 +115,12 @@
 .client-page__contact {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin: 0;
   color: #c9d4e0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .client-page__cases {
@@ -279,6 +282,17 @@
   .clients-panel {
     width: 100%;
     padding: 0 14px 20px;
+  }
+
+  .clients-create.btn,
+  .clients-create.btn-primary,
+  .clients-create {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .client-page__cases a {
+    flex-wrap: wrap;
   }
 }
 

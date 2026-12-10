@@ -11,8 +11,8 @@
 /* Bootstrap is imported after this file, so the extra class keeps the
    dropdown from falling back to its 160px --bs-dropdown-min-width. */
 .dropdown-menu.dashboard-profile-menu {
-  min-width: 300px;
-  max-width: calc(100vw - 32px);
+  min-width: min(290px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
   padding: 8px;
   border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, 0.12);

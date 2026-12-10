@@ -290,6 +290,8 @@
 }
 
 .user-chip {
+  display: inline-block;
+  white-space: nowrap;
   justify-self: start;
   padding: 0.28rem 0.54rem;
   border-radius: 999px;
@@ -670,6 +672,23 @@ body.users-modal-open {
     width: 100%;
     padding: 0 14px 20px;
   }
+
+  .users-filter {
+    width: 100%;
+    max-width: none;
+    flex: 1 1 100%;
+  }
+
+  .users-create.btn,
+  .users-create {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .users-modal__dialog {
+    width: calc(100vw - 20px);
+    margin: 10px auto;
+  }
 }
 
 [data-bs-theme='light'] .users-header__copy h2 {
@@ -981,4 +1000,81 @@ body.users-modal-open {
 [data-bs-theme='light'] .users-form .form-control:-webkit-autofill {
   -webkit-text-fill-color: #000000 !important;
   -webkit-box-shadow: 0 0 0 1000px #e2e8f0 inset !important;
+}
+
+@media (max-width: 720px) {
+  .users-table-wrap,
+  [data-bs-theme='light'] .users-table-wrap {
+    max-height: none;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .users-table,
+  .users-table thead,
+  .users-table tbody,
+  .users-table th,
+  .users-table td,
+  .users-table tr {
+    display: block;
+    width: 100% !important;
+    table-layout: auto !important;
+  }
+
+  .users-table tbody {
+    max-height: none;
+    overflow-y: visible;
+  }
+
+  .users-table thead {
+    display: none;
+  }
+
+  .users-table td:nth-child(n) {
+    width: 100% !important;
+    min-width: 0 !important;
+    text-align: left !important;
+  }
+
+  .user-row {
+    display: flex !important;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    background: rgba(16, 22, 32, 0.8) !important;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+  }
+
+  [data-bs-theme='light'] .user-row {
+    border-color: rgba(15, 23, 32, 0.1) !important;
+    background: #ffffff !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 32, 0.06);
+  }
+
+  .user-cell {
+    padding: 0 !important;
+    min-width: 0 !important;
+  }
+
+  .user-cell--actions {
+    text-align: left !important;
+    padding-top: 8px !important;
+    border-top: 1px dashed rgba(255, 255, 255, 0.1);
+  }
+
+  [data-bs-theme='light'] .user-cell--actions {
+    border-top-color: rgba(15, 23, 32, 0.1);
+  }
+
+  .user-actions {
+    display: flex;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
 }

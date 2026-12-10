@@ -1,0 +1,276 @@
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    display: flex;
+    align-items: stretch;
+    justify-content: space-around;
+    gap: 2px;
+    padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: rgba(10, 14, 21, 0.94);
+    border-top: 1px solid rgba(255, 255, 255, 0.11);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.42);
+  }
+
+  .mobile-bottom-nav__item {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 4px 2px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: #93a4b8;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      transform 140ms ease;
+  }
+
+  .mobile-bottom-nav__item:active {
+    transform: scale(0.96);
+  }
+
+  .mobile-bottom-nav__icon {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 26px;
+    border-radius: 999px;
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+
+  .mobile-bottom-nav__label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .mobile-bottom-nav__item.is-active {
+    color: #eef4fa;
+  }
+
+  .mobile-bottom-nav__item.is-active .mobile-bottom-nav__icon {
+    background: linear-gradient(135deg, #eef4fa, #b9cee2);
+    color: #07090d;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Light Theme */
+  [data-bs-theme='light'] .mobile-bottom-nav {
+    background: rgba(255, 255, 255, 0.94);
+    border-top-color: rgba(15, 23, 32, 0.1);
+    box-shadow: 0 -10px 28px rgba(15, 23, 32, 0.1);
+  }
+
+  [data-bs-theme='light'] .mobile-bottom-nav__item {
+    color: #5b6878;
+  }
+
+  [data-bs-theme='light'] .mobile-bottom-nav__item.is-active {
+    color: #0d1117;
+  }
+
+  [data-bs-theme='light'] .mobile-bottom-nav__item.is-active .mobile-bottom-nav__icon {
+    background: linear-gradient(135deg, #25303d, #415061);
+    color: #f4f6f8;
+    box-shadow: 0 6px 14px rgba(15, 23, 32, 0.2);
+  }
+}
+
+/* Bottom Sheet ("Más" menu for Admin) */
+.mobile-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(4, 7, 12, 0.62);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-end;
+  animation: mobileSheetFade 160ms ease;
+}
+
+.mobile-sheet {
+  width: 100%;
+  background: #101621;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 22px 22px 0 0;
+  padding: 10px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.55);
+  animation: mobileSheetUp 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mobile-sheet__handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  margin: 0 auto 14px;
+}
+
+.mobile-sheet__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.mobile-sheet__header strong {
+  color: #eef2f6;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.mobile-sheet__close {
+  width: 34px;
+  height: 34px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: #dbe5ee;
+  cursor: pointer;
+}
+
+.mobile-sheet__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mobile-sheet__item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.04);
+  color: #eef2f6;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mobile-sheet__item.is-active {
+  border-color: rgba(140, 185, 235, 0.45);
+  background: rgba(100, 160, 230, 0.14);
+}
+
+.mobile-sheet__item-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(120, 165, 215, 0.16);
+  color: #cfe0ee;
+}
+
+.mobile-sheet__item-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mobile-sheet__item-copy strong {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #eef2f6;
+}
+
+.mobile-sheet__item-copy span {
+  font-size: 0.78rem;
+  color: #9aa7b6;
+  line-height: 1.3;
+}
+
+.mobile-sheet__item-arrow {
+  flex-shrink: 0;
+  color: #8ea3b8;
+}
+
+[data-bs-theme='light'] .mobile-sheet {
+  background: #ffffff;
+  border-top-color: rgba(15, 23, 32, 0.1);
+  box-shadow: 0 -20px 50px rgba(15, 23, 32, 0.18);
+}
+
+[data-bs-theme='light'] .mobile-sheet__handle {
+  background: rgba(15, 23, 32, 0.18);
+}
+
+[data-bs-theme='light'] .mobile-sheet__header strong,
+[data-bs-theme='light'] .mobile-sheet__item-copy strong {
+  color: #0d1117;
+}
+
+[data-bs-theme='light'] .mobile-sheet__close {
+  border-color: rgba(15, 23, 32, 0.12);
+  background: rgba(15, 23, 32, 0.05);
+  color: #2c3744;
+}
+
+[data-bs-theme='light'] .mobile-sheet__item {
+  border-color: rgba(15, 23, 32, 0.1);
+  background: rgba(15, 23, 32, 0.03);
+  color: #0d1117;
+}
+
+[data-bs-theme='light'] .mobile-sheet__item.is-active {
+  border-color: rgba(37, 99, 235, 0.35);
+  background: rgba(37, 99, 235, 0.08);
+}
+
+[data-bs-theme='light'] .mobile-sheet__item-icon {
+  background: rgba(15, 23, 32, 0.07);
+  color: #2c3744;
+}
+
+[data-bs-theme='light'] .mobile-sheet__item-copy span {
+  color: #5b6675;
+}
+
+@keyframes mobileSheetFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mobileSheetUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}

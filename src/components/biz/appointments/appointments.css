@@ -1519,7 +1519,7 @@
 
   .appointments-week-view__header,
   .appointments-week-view__grid {
-    grid-template-columns: repeat(7, minmax(132px, 1fr));
+    grid-template-columns: repeat(7, minmax(112px, 1fr));
     padding-right: 0;
   }
 
@@ -1532,6 +1532,8 @@
   .appointments-week-view,
   .appointments-month-view {
     overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
   }
 }
 
@@ -1575,6 +1577,90 @@
   .appointments-week-view,
   .appointments-month-view {
     min-height: 0;
+  }
+
+  .dashboard-calendar__hero {
+    padding: 14px;
+    border-radius: 16px;
+    gap: 12px;
+  }
+
+  .appointments-create.btn,
+  .appointments-create.btn-primary,
+  .appointments-create {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .appointments-filter {
+    width: 100%;
+    max-width: none;
+    flex: 1 1 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .appointments-cards-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .appointment-ticket {
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .appointment-ticket__stub {
+    flex: 0 0 auto;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 10px 14px;
+    border-right: 0;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.14);
+  }
+
+  .appointment-ticket__day {
+    font-size: 1.3rem;
+    margin: 0;
+  }
+
+  .appointment-ticket__time-pill {
+    margin-top: 0;
+    margin-left: auto;
+  }
+
+  .appointment-ticket__divider {
+    display: none;
+  }
+
+  .appointment-ticket__body {
+    padding: 12px 14px;
+  }
+
+  .appointment-ticket__top {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .appointment-ticket__case-pill {
+    margin-left: 0;
+  }
+
+  .appointment-ticket__actions-bar {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .appointment-ticket__actions-bar .appointment-admin-action {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+  }
+
+  [data-bs-theme='light'] .appointment-ticket__stub {
+    border-bottom-color: rgba(15, 23, 42, 0.1);
   }
 }
 
@@ -2888,4 +2974,89 @@
 [data-bs-theme='light'] .appointment-ticket__time-icon,
 [data-bs-theme='light'] .appointment-ticket__participant-icon {
   color: #0369a1;
+}
+
+@media (max-width: 720px) {
+  .appointments-table-wrap,
+  [data-bs-theme='light'] .appointments-table-wrap {
+    max-height: none;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .appointments-table,
+  .appointments-table thead,
+  .appointments-table tbody,
+  .appointments-table th,
+  .appointments-table td,
+  .appointments-table tr,
+  [data-bs-theme='light'] .appointments-table tbody,
+  [data-bs-theme='light'] .appointments-table tbody tr {
+    display: block;
+    width: 100% !important;
+    table-layout: auto !important;
+    background: transparent;
+  }
+
+  .appointments-table tbody {
+    max-height: none;
+    overflow-y: visible;
+  }
+
+  .appointments-table thead {
+    display: none;
+  }
+
+  .appointments-table td:nth-child(n) {
+    width: 100% !important;
+    min-width: 0 !important;
+    text-align: left !important;
+  }
+
+  .appointment-admin-row {
+    display: flex !important;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    background: rgba(16, 22, 32, 0.8) !important;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+  }
+
+  [data-bs-theme='light'] .appointment-admin-row {
+    border-color: rgba(15, 23, 32, 0.1) !important;
+    background: #ffffff !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 32, 0.06);
+  }
+
+  .appointment-admin-cell {
+    padding: 0 !important;
+    min-width: 0 !important;
+  }
+
+  .appointment-admin-cell--actions {
+    white-space: normal;
+    text-align: left !important;
+    padding-top: 8px !important;
+    border-top: 1px dashed rgba(255, 255, 255, 0.1);
+  }
+
+  [data-bs-theme='light'] .appointment-admin-cell--actions {
+    border-top-color: rgba(15, 23, 32, 0.1);
+  }
+
+  .appointment-admin-actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .appointment-details__status {
+    display: inline-block;
+    white-space: nowrap;
+  }
 }
