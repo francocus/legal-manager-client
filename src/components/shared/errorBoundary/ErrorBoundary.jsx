@@ -24,7 +24,7 @@ class ErrorBoundary extends Component {
       return (
         <main className="error-boundary" role="alert">
           <section className="error-boundary__panel">
-            <p className="error-boundary__eyebrow">Legal Manager</p>
+            <p className="error-boundary__eyebrow">Cantori Abogados</p>
             <h1 className="error-boundary__title">Algo salió mal</h1>
             <p className="error-boundary__copy">
               Ocurrió un error inesperado en la aplicación. Podés recargar la página para continuar.

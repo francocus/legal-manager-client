@@ -13,6 +13,8 @@ const CasesItem = ({
   lawyerIds,
   area,
   status,
+  isExtrajudicial,
+  cuij,
   onEdit,
   onDelete,
 }) => {
@@ -28,7 +30,10 @@ const CasesItem = ({
         <Link to={`/dashboard/cases/${id}`} className="cases-item__link">
           <span className="cases-item__tab">
             <FileText size={13} className="cases-item__tab-icon" aria-hidden="true" />
-            <span className="cases-item__label">{caseNumber}</span>
+            <span className="cases-item__label">
+              {caseNumber}
+              {isExtrajudicial ? ' · Extrajudicial' : cuij ? ` · CUIJ ${cuij}` : ''}
+            </span>
           </span>
           <div className="cases-item__row">
             <h2 className="cases-item__title">{title}</h2>

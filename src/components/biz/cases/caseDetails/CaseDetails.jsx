@@ -10,6 +10,9 @@ import SpecialtiesSelector from '../../../shared/specialtiesSelector/Specialties
 const buildInitialValues = (legalCase, currentUser) => ({
   ...initialCaseForm,
   ...(legalCase ?? {}),
+  isExtrajudicial: Boolean(legalCase?.isExtrajudicial),
+  cuij: legalCase?.cuij ?? '',
+  medicalExpert: legalCase?.medicalExpert ?? '',
   lawyerId:
     currentUser?.role === ROLES.ABOGADO
       ? String(currentUser.id)
@@ -59,6 +62,9 @@ const CaseDetails = ({
         area: formValues.area,
         description: formValues.description,
         notes: formValues.notes,
+        isExtrajudicial: Boolean(formValues.isExtrajudicial),
+        cuij: formValues.isExtrajudicial ? '' : String(formValues.cuij ?? '').trim(),
+        medicalExpert: String(formValues.medicalExpert ?? '').trim(),
         lawyerId: currentUser?.role === ROLES.ABOGADO ? currentUser.id : formValues.lawyerId,
       };
 
@@ -172,6 +178,51 @@ const CaseDetails = ({
                   disabled
                 />
                 {fieldError('startDate')}
+              </Form.Group>
+            </Col>
+          </Row>
+
+          <Row>
+            <Col md={6}>
+              <Form.Group className="mb-3" controlId="isExtrajudicial">
+                <Form.Label>Tipo de gestión</Form.Label>
+                <Form.Select
+                  name="isExtrajudicial"
+                  value={values.isExtrajudicial ? 'extrajudicial' : 'judicial'}
+                  onChange={(e) => setValue('isExtrajudicial', e.target.value === 'extrajudicial')}
+                >
+                  <option value="judicial">Judicial</option>
+                  <option value="extrajudicial">Extrajudicial</option>
+                </Form.Select>
+              </Form.Group>
+            </Col>
+
+            <Col md={6}>
+              <Form.Group className="mb-3" controlId="cuij">
+                <Form.Label>CUIJ / N° SISFE</Form.Label>
+                <Form.Control
+                  name="cuij"
+                  value={values.cuij ?? ''}
+                  onChange={handleChange}
+                  type="text"
+                  disabled={values.isExtrajudicial}
+                  placeholder={values.isExtrajudicial ? 'Extrajudicial' : 'Ej. 21-02948172-4'}
+                />
+              </Form.Group>
+            </Col>
+          </Row>
+
+          <Row>
+            <Col md={12}>
+              <Form.Group className="mb-3" controlId="medicalExpert">
+                <Form.Label>Médico legista / Perito</Form.Label>
+                <Form.Control
+                  name="medicalExpert"
+                  value={values.medicalExpert ?? ''}
+                  onChange={handleChange}
+                  type="text"
+                  placeholder="Ej. Dr. Ricardo Martínez — Junta Médica"
+                />
               </Form.Group>
             </Col>
           </Row>

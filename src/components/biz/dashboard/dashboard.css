@@ -115,6 +115,16 @@
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
+.dashboard-brand__mark--cantori {
+  background: #15304f;
+  color: #ffffff;
+  font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+  font-size: 1.65rem;
+  font-weight: 600;
+  line-height: 1;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
 .dashboard-eyebrow {
   margin: 0;
   color: #eef3f8;
@@ -977,4 +987,9 @@ html:has(.dashboard-calendar) {
 .dashboard-calendar__board {
   height: 100% !important;
   min-height: 0 !important;
+}
+
+[data-bs-theme='light'] .dashboard-brand__mark--cantori {
+  background: #15304f;
+  color: #ffffff;
 }

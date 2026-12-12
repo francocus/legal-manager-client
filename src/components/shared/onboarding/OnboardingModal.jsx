@@ -40,7 +40,7 @@ const OnboardingModal = () => {
       contentClassName="onboarding-modal__content"
     >
       <Modal.Header className="onboarding-modal__header" closeButton closeVariant="white">
-        <Modal.Title>¡Bienvenido a Legal Manager!</Modal.Title>
+        <Modal.Title>¡Bienvenido a Cantori Abogados!</Modal.Title>
       </Modal.Header>
       <Modal.Body className="onboarding-modal__body">
         <p>Estos son algunos puntos para empezar:</p>

@@ -146,6 +146,68 @@ const Login = () => {
           Crear cuenta
         </Link>
       </p>
+
+      <div
+        className="mt-4 pt-3"
+        style={{ borderTop: '1px solid rgba(148, 163, 184, 0.2)' }}
+      >
+        <p
+          className="text-uppercase fw-semibold mb-2"
+          style={{ fontSize: '0.72rem', letterSpacing: '0.08em', opacity: 0.78 }}
+        >
+          Cantori Abogados · Acceso rápido demo
+        </p>
+        <div className="d-grid gap-2">
+          {[
+            {
+              label: 'Pablo Cantori (Titular / Admin)',
+              email: 'admin.cantori@estudiocantori.com.ar',
+              password: 'Pablo123!',
+            },
+            {
+              label: 'Dr. Pablo Cantori (Abogado)',
+              email: 'pablo@estudiocantori.com.ar',
+              password: 'Pablo123!',
+            },
+            {
+              label: 'Dr. Joaquín Méndez (Colega Asociado)',
+              email: 'joaquin@estudiocantori.com.ar',
+              password: 'Joaquin123!',
+            },
+            {
+              label: 'Laura Gómez (Cliente)',
+              email: 'laura.gomez@gmail.com',
+              password: 'Laura123!',
+            },
+          ].map((demoAccount) => (
+            <Button
+              key={demoAccount.email}
+              type="button"
+              variant="outline-secondary"
+              size="sm"
+              className="text-start d-flex justify-content-between align-items-center"
+              onClick={async () => {
+                try {
+                  await handleUserLogin({
+                    email: demoAccount.email,
+                    password: demoAccount.password,
+                  });
+                  navigate('/dashboard', { replace: true });
+                } catch (err) {
+                  showToast(
+                    err?.response?.data?.message ||
+                      'No se pudo iniciar sesión con la cuenta demo. Verificá que la API esté corriendo.',
+                    'error'
+                  );
+                }
+              }}
+            >
+              <span>{demoAccount.label}</span>
+              <span style={{ fontSize: '0.75rem', opacity: 0.72 }}>Ingresar →</span>
+            </Button>
+          ))}
+        </div>
+      </div>
     </div>
   );
 };

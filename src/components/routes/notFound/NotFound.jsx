@@ -19,7 +19,7 @@ const NotFound = () => {
         <ToggleTheme />
       </div>
       <section className="not-found__panel">
-        <p className="not-found__eyebrow">Legal Manager</p>
+        <p className="not-found__eyebrow">Cantori Abogados</p>
         <div className="not-found__code">404</div>
         <h1>La página solicitada no fue encontrada</h1>
         <p className="not-found__copy">

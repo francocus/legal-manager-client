@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef } from 'react';
 import { NavLink, Outlet } from 'react-router';
-import { House, Scale } from 'lucide-react';
+import { House } from 'lucide-react';
 import { AuthenticationContext } from '../../../services/auth/authentication.context';
 import { usersApi } from '../../../services/api/usersApi';
 import ToggleTheme from '../../../shared/toggleTheme/ToggleTheme.jsx';
@@ -68,12 +68,12 @@ const DashboardLayout = () => {
       <section className="dashboard-card">
         <header className="dashboard-header">
           <div className="dashboard-brand">
-            <span className="dashboard-brand__mark">
-              <Scale size={20} />
+            <span className="dashboard-brand__mark dashboard-brand__mark--cantori" aria-hidden="true">
+              C
             </span>
             <div>
               <p className="dashboard-eyebrow">{EYEBROWS[user?.role] ?? 'Mi panel'}</p>
-              <h1>Legal Manager</h1>
+              <h1>Cantori Abogados</h1>
               {user?.name && <span className="dashboard-user">{user.name}</span>}
             </div>
           </div>

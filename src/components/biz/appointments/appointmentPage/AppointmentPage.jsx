@@ -10,6 +10,7 @@ import { CalendarClock } from 'lucide-react';
 import { formatDate } from '../../../services/utils/format';
 import { ROLES } from '../../../services/consts/roles';
 import { getStatusClass } from '../Appointments.data';
+import { buildHearingReminderWhatsAppUrl } from '../../../services/demo/cantoriDemoStore';
 import NewAppointment from '../newAppointment/NewAppointment';
 import '../appointments.css';
 
@@ -112,6 +113,24 @@ const AppointmentPage = () => {
             >
               Editar turno
             </button>
+          ) : null}
+          {canManage ? (
+            <a
+              className="app-button app-button--secondary"
+              href={buildHearingReminderWhatsAppUrl({
+                clientName: appointment.clientName,
+                clientPhone: clients.find((c) => c.id === appointment.clientId)?.phone,
+                lawyerName: appointment.lawyerName,
+                date: formatDate(appointment.date, preferences.dateFormat),
+                time: appointment.time,
+                location: appointment.location,
+                notes: appointment.notes || appointment.reason,
+              })}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Recordatorio WhatsApp (24 hs)
+            </a>
           ) : null}
         </div>
       </div>

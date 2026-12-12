@@ -7,4 +7,8 @@ export const initialCaseForm = {
   notes: '',
   clientId: '',
   lawyerId: '',
+  isExtrajudicial: false,
+  cuij: '',
+  medicalExpert: '',
+  templateKey: '',
 };

@@ -14,6 +14,7 @@ import CasesItem from '../casesItem/CasesItem';
 import CasesSearch from '../casesSearch/CasesSearch';
 import { CASE_STATUS_OPTIONS, getStatusClass, getStatusLabel } from '../Cases.data';
 import { ROLES, isAdmin, isLawyer } from '../../../services/consts/roles';
+import { CASE_REQUIREMENT_TEMPLATES } from '../../../services/demo/cantoriDemoStore';
 import '../cases.css';
 import '../../trash/trash.css';
 
@@ -42,7 +43,18 @@ const CasesContainer = () => {
   };
 
   const handleAddCase = async (payload) => {
-    await casesApi.create(payload);
+    let checklistJson = null;
+    if (payload?.templateKey && CASE_REQUIREMENT_TEMPLATES[payload.templateKey]) {
+      checklistJson = JSON.stringify({
+        templateKey: payload.templateKey,
+        items: CASE_REQUIREMENT_TEMPLATES[payload.templateKey].items.map((label, idx) => ({
+          id: `chk-${Date.now()}-${idx}`,
+          label,
+          checked: false,
+        })),
+      });
+    }
+    await casesApi.create({ ...payload, checklistJson });
     await refreshCases();
   };
 
@@ -286,6 +298,8 @@ const CasesContainer = () => {
                   lawyerIds={legalCase.lawyerIds}
                   area={legalCase.area}
                   status={legalCase.status}
+                  isExtrajudicial={legalCase.isExtrajudicial}
+                  cuij={legalCase.cuij}
                   currentUser={currentUser}
                   onEdit={(id) => {
                     const selectedCase = cases.find((entry) => entry.id === id);

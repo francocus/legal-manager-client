@@ -25,6 +25,10 @@ export const casesApi = {
         notes: payload?.notes,
         clientId: payload?.clientId,
         lawyerId: payload?.lawyerId,
+        isExtrajudicial: Boolean(payload?.isExtrajudicial),
+        cuij: payload?.isExtrajudicial ? null : payload?.cuij || null,
+        medicalExpert: payload?.medicalExpert || null,
+        checklistJson: payload?.checklistJson || null,
       },
     }),
 
@@ -37,7 +41,16 @@ export const casesApi = {
         area: payload?.area,
         description: payload?.description,
         notes: payload?.notes,
+        isExtrajudicial: payload?.isExtrajudicial,
+        cuij: payload?.isExtrajudicial ? '' : payload?.cuij ?? '',
+        medicalExpert: payload?.medicalExpert ?? '',
       },
+    }),
+
+  updateCantoriMeta: (id, payload) =>
+    apiRequest(`/case/${id}/cantori-meta`, {
+      method: 'PATCH',
+      body: payload,
     }),
 
   setStatus: (id, status) =>

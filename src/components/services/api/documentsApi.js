@@ -46,5 +46,11 @@ export const documentsApi = {
       body: { caseId, pdfBase64, summaryText, generatedByAi },
     }).then(mapDocument),
 
+  setVisibility: (id, visibleToClient) =>
+    apiRequest(`/document/${id}/visibility`, {
+      method: 'PATCH',
+      body: { visibleToClient: Boolean(visibleToClient) },
+    }).then(mapDocument),
+
   remove: (id) => apiRequest(`/document/${id}`, { method: 'DELETE' }),
 };

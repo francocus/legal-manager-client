@@ -1,5 +1,4 @@
 import { Outlet } from 'react-router';
-import { Scale } from 'lucide-react';
 import ToggleTheme from '../shared/toggleTheme/ToggleTheme.jsx';
 import './auth.css';
 
@@ -11,10 +10,14 @@ const AuthLayout = () => (
     <div className="auth-grid">
       <aside className="auth-aside">
         <div className="auth-brand">
-          <span className="auth-mark">
-            <Scale size={48} />
+          <span className="auth-mark auth-mark--cantori" aria-hidden="true">
+            <span>C</span>
           </span>
-          <strong>LEGAL MANAGER</strong>
+          <div className="auth-brand__wordmark">
+            <strong>Cantori</strong>
+            <span>Abogados</span>
+          </div>
+          <p className="auth-brand__tagline">Estudio jurídico integral · Zona Rosario</p>
         </div>
       </aside>
 

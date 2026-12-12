@@ -39,7 +39,7 @@ const RegisterPending = () => {
         <span className="auth-eyebrow">Crear cuenta</span>
         <h2>Confirmá tu email</h2>
         <p>
-          Te registramos en Legal Manager. Te enviamos un correo a <strong>{email}</strong> para
+          Te registramos en Cantori Abogados. Te enviamos un correo a <strong>{email}</strong> para
           confirmar tu cuenta. El enlace vence en 24 horas.
         </p>
         <p>(Revisá también la carpeta de spam.)</p>

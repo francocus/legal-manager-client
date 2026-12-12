@@ -2,10 +2,15 @@
 // these five areas, and both the profile selector and the case forms read from
 // this single source.
 export const LEGAL_SPECIALTIES = [
+  'Laboral',
+  'ART y Accidentes de Trabajo',
+  'Accidentes de Tránsito',
+  'Sucesiones',
+  'Empresas',
+  'Salud / Amparos',
   'Civil',
   'Comercial',
   'Penal',
-  'Laboral',
   'Familia',
 ];
 

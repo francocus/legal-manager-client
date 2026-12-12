@@ -67,4 +67,5 @@ export const mapDocument = (dto = {}) => ({
   reviewedAt: dto.reviewedAt ?? null,
   approved: dto.approved ?? null,
   isPendingReview: Boolean(dto.isPendingReview),
+  visibleToClient: dto.visibleToClient ?? true,
 });

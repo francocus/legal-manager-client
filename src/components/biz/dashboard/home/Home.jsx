@@ -188,6 +188,41 @@ const Home = () => {
               )}
             </div>
           </div>
+
+          {!isStaff && (
+            <div className="app-panel home-panel mt-3">
+              <div className="home-panel-head">
+                <h3 className="app-panel__title">Cantori Abogados · Contacto del estudio</h3>
+                <a
+                  href="https://cantoriabogados.com.ar/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  cantoriabogados.com.ar
+                </a>
+              </div>
+              <p className="app-page__subtitle mb-2">
+                Dr. Pablo Cantori · Matrícula LIV040 · Zona Rosario y alrededores (presencial o a
+                distancia, lunes a viernes de 9 a 17 h con turno previo).
+              </p>
+              <div className="d-flex flex-wrap gap-2">
+                <a
+                  href="https://wa.me/5493471594060?text=Hola%2C%20quiero%20hacer%20una%20consulta"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="app-button app-button--primary"
+                >
+                  WhatsApp 3471-594060
+                </a>
+                <a
+                  href="mailto:cantoripablo@gmail.com"
+                  className="app-button app-button--secondary"
+                >
+                  cantoripablo@gmail.com
+                </a>
+              </div>
+            </div>
+          )}
         </>
       )}
     </section>

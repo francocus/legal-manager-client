@@ -6,6 +6,7 @@ import { isRequired } from '../../../services/validators/validators';
 import { ROLES } from '../../../services/consts/roles';
 import { useToast } from '../../../shared/toast/toast.context';
 import SpecialtiesSelector from '../../../shared/specialtiesSelector/SpecialtiesSelector';
+import { CASE_REQUIREMENT_TEMPLATES } from '../../../services/demo/cantoriDemoStore';
 
 const buildInitialValues = (currentUser) => ({
   ...initialCaseForm,
@@ -82,6 +83,75 @@ const NewCase = ({ onAddCase, onFormClosed, clients = [], lawyers = [], currentU
 
       <Form className="cases-form text-white" onSubmit={handleSubmit} noValidate>
         <Modal.Body className="cases-modal__body">
+          <Row>
+            <Col md={6}>
+              <Form.Group className="mb-3" controlId="isExtrajudicial">
+                <Form.Label>Tipo de gestión</Form.Label>
+                <Form.Select
+                  name="isExtrajudicial"
+                  value={values.isExtrajudicial ? 'extrajudicial' : 'judicial'}
+                  onChange={(e) => {
+                    const isExtra = e.target.value === 'extrajudicial';
+                    setValue('isExtrajudicial', isExtra);
+                    if (isExtra && !values.caseNumber) {
+                      setValue('caseNumber', `EXT-${new Date().getFullYear()}-${String(Date.now()).slice(-3)}`);
+                    }
+                  }}
+                >
+                  <option value="judicial">Judicial (con expediente en tribunales)</option>
+                  <option value="extrajudicial">Extrajudicial (sin CUIJ todavía)</option>
+                </Form.Select>
+              </Form.Group>
+            </Col>
+
+            <Col md={6}>
+              <Form.Group className="mb-3" controlId="cuij">
+                <Form.Label>{values.isExtrajudicial ? 'Código / Referencia interna' : 'CUIJ / N° SISFE (opcional)'}</Form.Label>
+                <Form.Control
+                  name="cuij"
+                  value={values.cuij}
+                  onChange={handleChange}
+                  type="text"
+                  disabled={values.isExtrajudicial}
+                  placeholder={values.isExtrajudicial ? 'No requiere CUIJ aún' : 'Ej. 21-02948172-4'}
+                />
+              </Form.Group>
+            </Col>
+          </Row>
+
+          <Row>
+            <Col md={6}>
+              <Form.Group className="mb-3" controlId="medicalExpert">
+                <Form.Label>Médico legista / Perito (opcional)</Form.Label>
+                <Form.Control
+                  name="medicalExpert"
+                  value={values.medicalExpert}
+                  onChange={handleChange}
+                  type="text"
+                  placeholder="Ej. Dr. Ricardo Martínez — Junta Médica"
+                />
+              </Form.Group>
+            </Col>
+
+            <Col md={6}>
+              <Form.Group className="mb-3" controlId="templateKey">
+                <Form.Label>Plantilla de requisitos (opcional)</Form.Label>
+                <Form.Select
+                  name="templateKey"
+                  value={values.templateKey}
+                  onChange={handleChange}
+                >
+                  <option value="">Sin plantilla inicial</option>
+                  {Object.entries(CASE_REQUIREMENT_TEMPLATES).map(([key, tpl]) => (
+                    <option key={key} value={key}>
+                      {tpl.label}
+                    </option>
+                  ))}
+                </Form.Select>
+              </Form.Group>
+            </Col>
+          </Row>
+
           <Row>
             <Col md={12}>
               <Form.Group className="mb-3" controlId="caseNumber">

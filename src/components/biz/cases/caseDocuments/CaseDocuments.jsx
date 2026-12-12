@@ -230,6 +230,26 @@ const CaseDocuments = ({ legalCase, currentUser }) => {
     showToast({ variant: 'info', message: 'Borrador descartado. No se guardó nada.' });
   };
 
+  const handleToggleVisibility = async (doc) => {
+    try {
+      await documentsApi.setVisibility(doc.id, !doc.visibleToClient);
+      showToast({
+        variant: 'success',
+        message: !doc.visibleToClient
+          ? 'Documento ahora visible para el cliente.'
+          : 'Documento marcado como solo interno del estudio.',
+      });
+      await loadDocuments();
+    } catch (error) {
+      showToast({ variant: 'danger', message: error.message || 'No se pudo cambiar la visibilidad.' });
+    }
+  };
+
+  const visibleDocuments =
+    currentUser?.role === 'cliente'
+      ? documents.filter((doc) => doc.visibleToClient !== false)
+      : documents;
+
   const handleDeleteConfirmed = async () => {
     const doc = pendingDelete;
     if (!doc) return;
@@ -373,14 +393,14 @@ const CaseDocuments = ({ legalCase, currentUser }) => {
 
       {loading ? (
         <SkeletonRows rows={3} />
-      ) : documents.length === 0 ? (
+      ) : visibleDocuments.length === 0 ? (
         <EmptyState
           title="No hay documentos"
           message="Este expediente todavía no tiene documentos adjuntos."
         />
       ) : (
         <ul className="case-docs__list">
-          {documents.map((doc) => {
+          {visibleDocuments.map((doc) => {
             const docState = getDocumentState(doc);
             return (
               <li key={doc.id} className="case-docs__row">
@@ -392,6 +412,24 @@ const CaseDocuments = ({ legalCase, currentUser }) => {
                         IA
                       </span>
                     ) : null}
+                    {canWrite && (
+                      <span
+                        className="case-docs__tag"
+                        style={{
+                          marginLeft: 8,
+                          background:
+                            doc.visibleToClient === false
+                              ? 'rgba(245, 158, 11, 0.16)'
+                              : 'rgba(52, 211, 153, 0.16)',
+                          borderColor:
+                            doc.visibleToClient === false
+                              ? 'rgba(245, 158, 11, 0.45)'
+                              : 'rgba(52, 211, 153, 0.45)',
+                        }}
+                      >
+                        {doc.visibleToClient === false ? 'Solo interno' : 'Visible cliente'}
+                      </span>
+                    )}
                   </span>
                   <span className="case-docs__meta">
                     {getTypeLabel(doc.type)} · {formatDate(doc.uploadDate, preferences.dateFormat)}{' '}
@@ -403,6 +441,15 @@ const CaseDocuments = ({ legalCase, currentUser }) => {
                     <span className={`cases-item__status ${docState.className} case-docs__badge`}>
                       {docState.label}
                     </span>
+                  ) : null}
+                  {canWrite ? (
+                    <button
+                      type="button"
+                      className="app-button app-button--secondary"
+                      onClick={() => handleToggleVisibility(doc)}
+                    >
+                      {doc.visibleToClient === false ? 'Mostrar a cliente' : 'Marcar interno'}
+                    </button>
                   ) : null}
                   <button
                     type="button"
