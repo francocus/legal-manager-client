@@ -77,6 +77,8 @@ export const mapAppointment = (appointment = {}, userNames = {}, caseNumbers = {
     lawyerName: userNames[appointment.lawyerId] ?? appointment.lawyer?.name ?? 'Abogado',
     lawyerId: appointment.lawyerId ?? appointment.lawyer?.id,
     clientId: appointment.clientId ?? appointment.client?.id,
+    isVirtual: Boolean(appointment.isVirtual),
+    meetingUrl: appointment.meetingUrl ?? '',
     caseNumber: caseNumbers[appointment.caseId] ?? appointment.case?.caseNumber ?? 'Sin expediente',
   };
 };

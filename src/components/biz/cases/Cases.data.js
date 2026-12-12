@@ -4,6 +4,51 @@ export const CASE_STATUS_OPTIONS = [
   { value: 'cerrado', label: 'Cerrado' },
 ];
 
+export const getDeadlineUrgency = (dateStr) => {
+  if (!dateStr) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const [y, m, d] = String(dateStr).split('-').map(Number);
+  if (!y || !m || !d) return null;
+  const target = new Date(y, m - 1, d);
+  const diffDays = Math.round((target.getTime() - today.getTime()) / 86400000);
+
+  if (diffDays < 0) {
+    return {
+      level: 'critical',
+      badge: `Vencido hace ${Math.abs(diffDays)} d`,
+      color: '#f87171',
+      bg: 'rgba(239, 68, 68, 0.16)',
+      border: 'rgba(239, 68, 68, 0.4)',
+    };
+  }
+  if (diffDays <= 2) {
+    return {
+      level: 'critical',
+      badge: diffDays === 0 ? 'Vence hoy' : `Vence en ${diffDays} d`,
+      color: '#f87171',
+      bg: 'rgba(239, 68, 68, 0.16)',
+      border: 'rgba(239, 68, 68, 0.4)',
+    };
+  }
+  if (diffDays <= 7) {
+    return {
+      level: 'warning',
+      badge: `En ${diffDays} días`,
+      color: '#fbbf24',
+      bg: 'rgba(245, 158, 11, 0.15)',
+      border: 'rgba(245, 158, 11, 0.35)',
+    };
+  }
+  return {
+    level: 'normal',
+    badge: `En ${diffDays} días`,
+    color: '#93c5fd',
+    bg: 'rgba(59, 130, 246, 0.12)',
+    border: 'rgba(59, 130, 246, 0.28)',
+  };
+};
+
 // The backend sends flat dto rows with ids only (no nested client/lawyer
 // objects), so display names come from the userNames resolver map.
 export const mapCase = (legalCase = {}, userNames = {}) => {
@@ -33,6 +78,8 @@ export const mapCase = (legalCase = {}, userNames = {}) => {
     nextHearingNotes: legalCase.nextHearingNotes ?? '',
     timelineJson: legalCase.timelineJson ?? null,
     checklistJson: legalCase.checklistJson ?? null,
+    criticalDeadlineDate: legalCase.criticalDeadlineDate ?? '',
+    criticalDeadlineLabel: legalCase.criticalDeadlineLabel ?? '',
     clientId,
     lawyerId,
     lawyerIds,

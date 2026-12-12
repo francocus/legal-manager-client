@@ -16,7 +16,12 @@ import {
 } from '../../../services/demo/cantoriDemoStore';
 import CaseDetails from '../caseDetails/CaseDetails';
 import CaseDocuments from '../caseDocuments/CaseDocuments';
-import { getStatusClass, getStatusLabel, CASE_STATUS_OPTIONS } from '../Cases.data';
+import {
+  getDeadlineUrgency,
+  getStatusClass,
+  getStatusLabel,
+  CASE_STATUS_OPTIONS,
+} from '../Cases.data';
 import '../cases.css';
 
 // Sub-component: dropdown + button to add a lawyer to the case.
@@ -91,6 +96,11 @@ const CasePage = () => {
     time: '',
     location: '',
     notes: '',
+  });
+  const [editingDeadline, setEditingDeadline] = useState(false);
+  const [deadlineForm, setDeadlineForm] = useState({
+    date: '',
+    label: '',
   });
 
   const legalCase = cases.find((entry) => String(entry.id) === String(caseId));
@@ -174,6 +184,33 @@ const CasePage = () => {
       showToast({ variant: 'success', message: 'Próxima audiencia actualizada.' });
     } catch (err) {
       showToast({ variant: 'danger', message: err.message || 'No se pudo guardar la audiencia.' });
+    } finally {
+      setSavingMeta(false);
+    }
+  };
+
+  const handleOpenDeadlineEdit = () => {
+    setDeadlineForm({
+      date: legalCase?.criticalDeadlineDate || '',
+      label: legalCase?.criticalDeadlineLabel || '',
+    });
+    setEditingDeadline(true);
+  };
+
+  const handleSaveDeadline = async (e) => {
+    e.preventDefault();
+    try {
+      setSavingMeta(true);
+      await casesApi.updateCantoriMeta(legalCase.id, {
+        criticalDeadlineDate: deadlineForm.date || null,
+        clearCriticalDeadlineDate: !deadlineForm.date,
+        criticalDeadlineLabel: deadlineForm.label || '',
+      });
+      await refreshCases();
+      setEditingDeadline(false);
+      showToast({ variant: 'success', message: 'Plazo crítico actualizado.' });
+    } catch (err) {
+      showToast({ variant: 'danger', message: err.message || 'No se pudo guardar el plazo.' });
     } finally {
       setSavingMeta(false);
     }
@@ -487,6 +524,124 @@ const CasePage = () => {
         </div>
       ) : null}
 
+      {/* Plazo crítico / Vencimiento */}
+      {canWrite && (
+        <div className="app-panel">
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 10,
+              marginBottom: 12,
+            }}
+          >
+            <h3 className="app-panel__title" style={{ margin: 0 }}>
+              Plazo crítico / Vencimiento
+            </h3>
+            {!isClosed && !editingDeadline && (
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="app-button app-button--secondary"
+                  onClick={handleOpenDeadlineEdit}
+                >
+                  {legalCase.criticalDeadlineDate ? 'Editar plazo' : 'Cargar vencimiento'}
+                </button>
+                {legalCase.criticalDeadlineDate && (
+                  <button
+                    type="button"
+                    className="app-button app-button--primary"
+                    onClick={async () => {
+                      try {
+                        await casesApi.sendReminderEmail(legalCase.id, 'deadline');
+                        showToast({
+                          variant: 'success',
+                          message: 'Alerta de vencimiento enviada por mail al equipo.',
+                        });
+                      } catch (err) {
+                        showToast({
+                          variant: 'danger',
+                          message: err.message || 'No se pudo enviar el correo.',
+                        });
+                      }
+                    }}
+                  >
+                    Enviar alerta por mail
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
+          {editingDeadline ? (
+            <Form onSubmit={handleSaveDeadline} style={{ display: 'grid', gap: 10 }}>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                <Form.Control
+                  type="date"
+                  value={deadlineForm.date}
+                  onChange={(e) => setDeadlineForm((p) => ({ ...p, date: e.target.value }))}
+                  style={{ flex: '1 1 160px' }}
+                />
+                <Form.Control
+                  type="text"
+                  placeholder="Descripción (ej. Vence plazo 48 hs para contestar TCL)"
+                  value={deadlineForm.label}
+                  onChange={(e) => setDeadlineForm((p) => ({ ...p, label: e.target.value }))}
+                  style={{ flex: '2 1 260px' }}
+                />
+              </div>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <button type="submit" className="app-button app-button--primary" disabled={savingMeta}>
+                  {savingMeta ? 'Guardando...' : 'Guardar vencimiento'}
+                </button>
+                <button
+                  type="button"
+                  className="app-button app-button--secondary"
+                  onClick={() => setEditingDeadline(false)}
+                >
+                  Cancelar
+                </button>
+              </div>
+            </Form>
+          ) : legalCase.criticalDeadlineDate ? (
+            (() => {
+              const urgency = getDeadlineUrgency(legalCase.criticalDeadlineDate);
+              return (
+                <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                  <span style={{ fontWeight: 600 }}>
+                    {formatDate(legalCase.criticalDeadlineDate, preferences.dateFormat)}
+                  </span>
+                  {urgency && (
+                    <span
+                      style={{
+                        color: urgency.color,
+                        background: urgency.bg,
+                        border: `1px solid ${urgency.border}`,
+                        borderRadius: 999,
+                        padding: '2px 10px',
+                        fontSize: '0.8rem',
+                        fontWeight: 600,
+                      }}
+                    >
+                      {urgency.badge}
+                    </span>
+                  )}
+                  <span>
+                    {legalCase.criticalDeadlineLabel || 'Vencimiento procesal / plazo crítico'}
+                  </span>
+                </div>
+              );
+            })()
+          ) : (
+            <p className="app-text" style={{ margin: 0, opacity: 0.78 }}>
+              Sin vencimientos críticos cargados.
+            </p>
+          )}
+        </div>
+      )}
+
       {/* Próxima Audiencia / Hito clave */}
       {(legalCase.nextHearingDate || canWrite) && (
         <div className="app-panel">
@@ -502,22 +657,44 @@ const CasePage = () => {
                   {legalCase.nextHearingDate ? 'Editar audiencia' : 'Cargar audiencia'}
                 </button>
                 {legalCase.nextHearingDate && (
-                  <a
-                    className="app-button app-button--primary"
-                    href={buildHearingReminderWhatsAppUrl({
-                      clientName: legalCase.clientName,
-                      clientPhone: clientRecord?.phone,
-                      lawyerName: legalCase.lawyerName,
-                      date: formatDate(legalCase.nextHearingDate, preferences.dateFormat),
-                      time: legalCase.nextHearingTime || '—',
-                      location: legalCase.nextHearingLocation,
-                      notes: legalCase.nextHearingNotes,
-                    })}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Recordatorio WhatsApp
-                  </a>
+                  <>
+                    <a
+                      className="app-button app-button--primary"
+                      href={buildHearingReminderWhatsAppUrl({
+                        clientName: legalCase.clientName,
+                        clientPhone: clientRecord?.phone,
+                        lawyerName: legalCase.lawyerName,
+                        date: formatDate(legalCase.nextHearingDate, preferences.dateFormat),
+                        time: legalCase.nextHearingTime || '—',
+                        location: legalCase.nextHearingLocation,
+                        notes: legalCase.nextHearingNotes,
+                      })}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Recordatorio WhatsApp
+                    </a>
+                    <button
+                      type="button"
+                      className="app-button app-button--secondary"
+                      onClick={async () => {
+                        try {
+                          await casesApi.sendReminderEmail(legalCase.id, 'hearing');
+                          showToast({
+                            variant: 'success',
+                            message: 'Recordatorio de audiencia enviado por mail.',
+                          });
+                        } catch (err) {
+                          showToast({
+                            variant: 'danger',
+                            message: err.message || 'No se pudo enviar el correo.',
+                          });
+                        }
+                      }}
+                    >
+                      Enviar por mail
+                    </button>
+                  </>
                 )}
               </div>
             )}

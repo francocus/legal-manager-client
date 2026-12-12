@@ -38,6 +38,8 @@ export const appointmentsApi = {
       notes: payload?.notes,
       clientId: payload?.clientId,
       lawyerId: payload?.lawyerId,
+      isVirtual: Boolean(payload?.isVirtual),
+      meetingUrl: payload?.isVirtual ? payload?.meetingUrl || null : null,
     };
 
     if (payload?.caseId) {
@@ -50,6 +52,9 @@ export const appointmentsApi = {
   confirm: (id) => apiRequest(`/appointment/${id}/confirm`, { method: 'PATCH' }),
 
   cancel: (id) => apiRequest(`/appointment/${id}/cancel`, { method: 'PATCH' }),
+
+  sendReminderEmail: (id) =>
+    apiRequest(`/appointment/${id}/send-reminder-email`, { method: 'POST' }),
 
   // Reschedule accepts only date/time/endTime: reason and lawyerId are not
   // accepted there.

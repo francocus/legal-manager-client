@@ -15,7 +15,16 @@ import { LEGAL_SPECIALTIES, normalizeSpecialty } from '../../../services/consts/
 import { appointmentsApi } from '../../../services/api/appointmentsApi';
 import { useToast } from '../../../shared/toast/toast.context';
 
-const emptyForm = { lawyerId: '', date: '', time: '', reason: '', caseId: '', area: '' };
+const emptyForm = {
+  lawyerId: '',
+  date: '',
+  time: '',
+  reason: '',
+  caseId: '',
+  area: '',
+  isVirtual: false,
+  meetingUrl: '',
+};
 const todayKey = getDateKey(addDays(new Date(), 1));
 
 // Initial form for every open cycle: editing reschedules only (date/time)
@@ -378,6 +387,42 @@ const NewAppointment = ({
           )}
           {/* Editing cannot change the reason: reschedule accepts only
               date/time/endTime. */}
+          {!isEdit && (
+            <div className="mt-3" style={{ display: 'grid', gap: 10 }}>
+              <Form.Group>
+                <Form.Label>Modalidad de atención</Form.Label>
+                <div className="d-flex gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={!form.isVirtual ? 'light' : 'outline-secondary'}
+                    onClick={() => setForm({ ...form, isVirtual: false, meetingUrl: '' })}
+                  >
+                    Presencial
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={form.isVirtual ? 'light' : 'outline-secondary'}
+                    onClick={() => setForm({ ...form, isVirtual: true })}
+                  >
+                    A distancia (Videollamada)
+                  </Button>
+                </div>
+              </Form.Group>
+              {form.isVirtual && (
+                <Form.Group>
+                  <Form.Label>Enlace de videollamada (opcional)</Form.Label>
+                  <Form.Control
+                    type="url"
+                    placeholder="https://meet.google.com/..."
+                    value={form.meetingUrl}
+                    onChange={(event) => setForm({ ...form, meetingUrl: event.target.value })}
+                  />
+                </Form.Group>
+              )}
+            </div>
+          )}
           <Form.Group className={isEdit ? '' : 'mt-3'}>
             <Form.Label>{isEdit ? 'Motivo' : 'Motivo breve'} <span className="text-danger">*</span></Form.Label>
             <Form.Control

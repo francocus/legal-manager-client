@@ -7,7 +7,7 @@ import { usePreferences } from '../../../services/preferences/preferences.contex
 import { ROLES } from '../../../services/consts/roles';
 import { getProfileMissingFields, isProfileComplete } from '../../../services/consts/profile';
 import { formatDate, formatDateTime } from '../../../services/utils/format';
-import { getStatusClass, getStatusLabel } from '../../cases/Cases.data';
+import { getDeadlineUrgency, getStatusClass, getStatusLabel } from '../../cases/Cases.data';
 import './Home.css';
 
 const PROFILE_FIELD_LABELS = {
@@ -51,6 +51,17 @@ const Home = () => {
         return db - da;
       })
       .slice(0, 3);
+  }, [cases]);
+
+  const upcomingDeadlines = useMemo(() => {
+    return cases
+      .filter(
+        (c) =>
+          c.criticalDeadlineDate &&
+          !['cerrado', 'archivado'].includes(c.status.toLowerCase()),
+      )
+      .sort((a, b) => a.criticalDeadlineDate.localeCompare(b.criticalDeadlineDate))
+      .slice(0, 5);
   }, [cases]);
 
   const profileIsComplete = isProfileComplete(user);
@@ -188,6 +199,47 @@ const Home = () => {
               )}
             </div>
           </div>
+
+          {isStaff && upcomingDeadlines.length > 0 && (
+            <div className="app-panel home-panel mt-3">
+              <div className="home-panel-head">
+                <h3 className="app-panel__title">Vencimientos próximos</h3>
+                <Link to="/dashboard/cases">Ver expedientes</Link>
+              </div>
+              <ul className="home-list">
+                {upcomingDeadlines.map((legalCase) => {
+                  const urgency = getDeadlineUrgency(legalCase.criticalDeadlineDate);
+                  return (
+                    <li key={legalCase.id}>
+                      <Link to={`/dashboard/cases/${legalCase.id}`}>
+                        <span className="home-list__date" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <span>{formatDate(legalCase.criticalDeadlineDate, preferences.dateFormat)}</span>
+                          {urgency && (
+                            <span
+                              style={{
+                                color: urgency.color,
+                                background: urgency.bg,
+                                border: `1px solid ${urgency.border}`,
+                                borderRadius: 999,
+                                padding: '1px 8px',
+                                fontSize: '0.72rem',
+                                fontWeight: 600,
+                              }}
+                            >
+                              {urgency.badge}
+                            </span>
+                          )}
+                        </span>
+                        <span className="home-list__main">
+                          {legalCase.caseNumber} · {legalCase.criticalDeadlineLabel || legalCase.title}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
 
           {!isStaff && (
             <div className="app-panel home-panel mt-3">

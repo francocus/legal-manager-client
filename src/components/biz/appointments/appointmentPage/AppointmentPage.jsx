@@ -124,6 +124,8 @@ const AppointmentPage = () => {
                 date: formatDate(appointment.date, preferences.dateFormat),
                 time: appointment.time,
                 location: appointment.location,
+                isVirtual: appointment.isVirtual,
+                meetingUrl: appointment.meetingUrl,
                 notes: appointment.notes || appointment.reason,
               })}
               target="_blank"
@@ -131,6 +133,28 @@ const AppointmentPage = () => {
             >
               Recordatorio WhatsApp (24 hs)
             </a>
+          ) : null}
+          {canManage && status !== 'cancelado' && status !== 'finalizado' ? (
+            <button
+              type="button"
+              className="app-button app-button--secondary"
+              onClick={async () => {
+                try {
+                  await appointmentsApi.sendReminderEmail(appointment.id);
+                  showToast({
+                    variant: 'success',
+                    message: 'Recordatorio por correo enviado al cliente y al abogado.',
+                  });
+                } catch (err) {
+                  showToast({
+                    variant: 'danger',
+                    message: err.message || 'No se pudo enviar el recordatorio por correo.',
+                  });
+                }
+              }}
+            >
+              Enviar recordatorio por mail
+            </button>
           ) : null}
         </div>
       </div>
@@ -157,8 +181,24 @@ const AppointmentPage = () => {
             <dd>{appointment.area || '—'}</dd>
           </div>
           <div>
-            <dt>Ubicación</dt>
-            <dd>{appointment.location || '—'}</dd>
+            <dt>Modalidad</dt>
+            <dd>{appointment.isVirtual ? 'A distancia (Videollamada)' : 'Presencial'}</dd>
+          </div>
+          <div>
+            <dt>{appointment.isVirtual ? 'Enlace' : 'Ubicación'}</dt>
+            <dd>
+              {appointment.isVirtual ? (
+                appointment.meetingUrl ? (
+                  <a href={appointment.meetingUrl} target="_blank" rel="noreferrer">
+                    Unirse a videollamada
+                  </a>
+                ) : (
+                  'A confirmar por el estudio'
+                )
+              ) : (
+                appointment.location || 'Cantori Abogados · Zona Rosario'
+              )}
+            </dd>
           </div>
         </dl>
       </div>

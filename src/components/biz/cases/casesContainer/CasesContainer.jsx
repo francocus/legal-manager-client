@@ -300,6 +300,8 @@ const CasesContainer = () => {
                   status={legalCase.status}
                   isExtrajudicial={legalCase.isExtrajudicial}
                   cuij={legalCase.cuij}
+                  criticalDeadlineDate={legalCase.criticalDeadlineDate}
+                  criticalDeadlineLabel={legalCase.criticalDeadlineLabel}
                   currentUser={currentUser}
                   onEdit={(id) => {
                     const selectedCase = cases.find((entry) => entry.id === id);

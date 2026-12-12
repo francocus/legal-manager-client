@@ -53,6 +53,11 @@ export const casesApi = {
       body: payload,
     }),
 
+  sendReminderEmail: (id, kind = 'hearing') =>
+    apiRequest(`/case/${id}/send-reminder-email?kind=${encodeURIComponent(kind)}`, {
+      method: 'POST',
+    }),
+
   setStatus: (id, status) =>
     apiRequest(`/case/${id}/status`, {
       method: 'PATCH',

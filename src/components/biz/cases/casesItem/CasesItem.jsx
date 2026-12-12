@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { FileText } from 'lucide-react';
-import { getStatusClass, getStatusLabel } from '../../cases/Cases.data';
+import { getDeadlineUrgency, getStatusClass, getStatusLabel } from '../../cases/Cases.data';
 import { isAdmin } from '../../../services/consts/roles';
 
 const CasesItem = ({
@@ -15,10 +15,14 @@ const CasesItem = ({
   status,
   isExtrajudicial,
   cuij,
+  criticalDeadlineDate,
+  criticalDeadlineLabel,
   onEdit,
   onDelete,
 }) => {
   const canEdit = isAdmin(currentUser?.role) || currentUser?.role === 'abogado';
+  const deadlineUrgency =
+    status !== 'cerrado' ? getDeadlineUrgency(criticalDeadlineDate) : null;
   const canDelete =
     isAdmin(currentUser?.role) ||
     (currentUser?.role === 'abogado' &&
@@ -51,6 +55,22 @@ const CasesItem = ({
             <span>
               <b>Área</b> {area || '—'}
             </span>
+            {deadlineUrgency && deadlineUrgency.level !== 'normal' && (
+              <span
+                style={{
+                  color: deadlineUrgency.color,
+                  background: deadlineUrgency.bg,
+                  border: `1px solid ${deadlineUrgency.border}`,
+                  borderRadius: 999,
+                  padding: '2px 8px',
+                  fontSize: '0.75rem',
+                  fontWeight: 600,
+                }}
+              >
+                {deadlineUrgency.badge}
+                {criticalDeadlineLabel ? ` · ${criticalDeadlineLabel}` : ''}
+              </span>
+            )}
           </div>
         </Link>
 

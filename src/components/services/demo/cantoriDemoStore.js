@@ -711,15 +711,25 @@ export const buildHearingReminderWhatsAppUrl = ({
   date,
   time,
   location,
+  isVirtual,
+  meetingUrl,
   notes,
 }) => {
+  const placeLine = isVirtual
+    ? meetingUrl
+      ? `💻 Modalidad: A distancia — Link: ${meetingUrl}\n`
+      : `💻 Modalidad: A distancia (Videollamada)\n`
+    : location
+      ? `📍 Lugar: ${location}\n`
+      : '';
+
   const message =
     `Hola ${clientName || ''}, te recordamos tu próxima audiencia/turno con el Dr. ${lawyerName || 'Pablo Cantori'}:\n` +
     `📅 Fecha: ${date}\n` +
     `🕒 Horario: ${time} hs\n` +
-    (location ? `📍 Lugar: ${location}\n` : '') +
+    placeLine +
     (notes ? `📝 Indicaciones: ${notes}\n` : '') +
-    `\nPor favor recordá asistir con tu DNI original. ¡Te esperamos!`;
+    `\n${isVirtual ? 'Por favor conectate unos minutos antes.' : 'Por favor recordá asistir con tu DNI original.'} ¡Te esperamos!`;
 
   const phone = cleanPhone(clientPhone);
   const base = phone ? `https://wa.me/${phone}` : 'https://wa.me/';
