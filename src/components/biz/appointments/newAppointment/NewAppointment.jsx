@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Alert, Button, Form, Modal } from 'react-bootstrap';
+import { MapPin, Video } from 'lucide-react';
+import { ROLES } from '../../../services/consts/roles';
 import {
   addDays,
   addHour,
@@ -391,36 +393,42 @@ const NewAppointment = ({
             <div className="mt-3" style={{ display: 'grid', gap: 10 }}>
               <Form.Group>
                 <Form.Label>Modalidad de atención</Form.Label>
-                <div className="d-flex gap-2">
-                  <Button
+                <div className="appt-modality-toggle" role="group" aria-label="Modalidad de atención">
+                  <button
                     type="button"
-                    size="sm"
-                    variant={!form.isVirtual ? 'light' : 'outline-secondary'}
+                    className={`appt-modality-option${!form.isVirtual ? ' is-active' : ''}`}
                     onClick={() => setForm({ ...form, isVirtual: false, meetingUrl: '' })}
                   >
+                    <MapPin size={15} />
                     Presencial
-                  </Button>
-                  <Button
+                  </button>
+                  <button
                     type="button"
-                    size="sm"
-                    variant={form.isVirtual ? 'light' : 'outline-secondary'}
+                    className={`appt-modality-option${form.isVirtual ? ' is-active' : ''}`}
                     onClick={() => setForm({ ...form, isVirtual: true })}
                   >
+                    <Video size={15} />
                     A distancia (Videollamada)
-                  </Button>
+                  </button>
                 </div>
               </Form.Group>
-              {form.isVirtual && (
-                <Form.Group>
-                  <Form.Label>Enlace de videollamada (opcional)</Form.Label>
-                  <Form.Control
-                    type="url"
-                    placeholder="https://meet.google.com/..."
-                    value={form.meetingUrl}
-                    onChange={(event) => setForm({ ...form, meetingUrl: event.target.value })}
-                  />
-                </Form.Group>
-              )}
+              {form.isVirtual &&
+                (user?.role === ROLES.CLIENTE ? (
+                  <p className="appt-modality-note">
+                    El enlace de la videollamada se generará automáticamente cuando el estudio
+                    confirme tu turno.
+                  </p>
+                ) : (
+                  <Form.Group>
+                    <Form.Label>Enlace de videollamada (opcional)</Form.Label>
+                    <Form.Control
+                      type="url"
+                      placeholder="https://meet.google.com/... (si se deja vacío, se genera al confirmar)"
+                      value={form.meetingUrl}
+                      onChange={(event) => setForm({ ...form, meetingUrl: event.target.value })}
+                    />
+                  </Form.Group>
+                ))}
             </div>
           )}
           <Form.Group className={isEdit ? '' : 'mt-3'}>

@@ -71,6 +71,8 @@ export const mapCase = (legalCase = {}, userNames = {}) => {
     notes: legalCase.notes ?? '',
     isExtrajudicial: Boolean(legalCase.isExtrajudicial),
     cuij: legalCase.cuij ?? '',
+    court: legalCase.court ?? '',
+    opposingParty: legalCase.opposingParty ?? '',
     medicalExpert: legalCase.medicalExpert ?? '',
     nextHearingDate: legalCase.nextHearingDate ?? '',
     nextHearingTime: legalCase.nextHearingTime ?? '',

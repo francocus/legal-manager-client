@@ -26,6 +26,8 @@ const CasesContainer = () => {
 
   const [searchCase, setSearchCase] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [instanceFilter, setInstanceFilter] = useState('all');
+  const [lawyerFilter, setLawyerFilter] = useState('all');
   const [showNewCase, setShowNewCase] = useState(false);
   const [caseToEdit, setCaseToEdit] = useState(null);
   const [caseToDelete, setCaseToDelete] = useState(null);
@@ -84,6 +86,9 @@ const CasesContainer = () => {
     const matchesSearch = [
       legalCase.caseNumber,
       legalCase.title,
+      legalCase.cuij,
+      legalCase.court,
+      legalCase.opposingParty,
       legalCase.area,
       legalCase.clientName,
       legalCase.lawyerName,
@@ -99,12 +104,24 @@ const CasesContainer = () => {
     const matchesStatus =
       statusFilter === 'all' || legalCase.status.toLowerCase() === statusFilter.toLowerCase();
 
-    return matchesSearch && matchesStatus;
+    const matchesInstance =
+      instanceFilter === 'all' ||
+      (instanceFilter === 'extrajudicial' ? legalCase.isExtrajudicial : !legalCase.isExtrajudicial);
+
+    const matchesLawyer =
+      lawyerFilter === 'all' || (legalCase.lawyerIds ?? []).includes(lawyerFilter);
+
+    return matchesSearch && matchesStatus && matchesInstance && matchesLawyer;
   });
 
   const hasScrollableContent = !loading && filteredCases.length > 0;
   const userIsAdmin = isAdmin(currentUser?.role);
   const canWrite = userIsAdmin || currentUser?.role === ROLES.ABOGADO;
+  const hasActiveFilters =
+    Boolean(searchCase.trim()) ||
+    statusFilter !== 'all' ||
+    instanceFilter !== 'all' ||
+    lawyerFilter !== 'all';
 
   return (
     <section className={`cases-panel${hasScrollableContent ? ' has-scroll-content' : ''}`}>
@@ -112,38 +129,28 @@ const CasesContainer = () => {
         <div className="cases-header__copy">
           <p>
             {userIsAdmin
-              ? 'Gestión de expedientes'
-              : 'Visualizá y gestioná el estado de los expedientes'}
+              ? 'Gestión integral del estudio'
+              : currentUser?.role === ROLES.ABOGADO
+                ? 'Causas propias y en firma conjunta'
+                : 'Seguimiento en tiempo real de tus causas'}
           </p>
-          <h2>{userIsAdmin ? 'Gestión de expedientes' : 'Expedientes asignados'}</h2>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+            <h2>{userIsAdmin ? 'Gestión de expedientes' : 'Expedientes'}</h2>
+            {!loading && (
+              <span className="cases-count-pill">
+                {filteredCases.length} {filteredCases.length === 1 ? 'causa' : 'causas'}
+              </span>
+            )}
+          </div>
         </div>
 
-        <div className="cases-header__controls">
-          <div className="cases-filter-wrap">
-            <select
-              className="cases-filter"
-              value={statusFilter}
-              onChange={(event) => setStatusFilter(event.target.value)}
-              aria-label="Filtrar por estado"
-            >
-              <option value="all">Todos los estados</option>
-              {CASE_STATUS_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="cases-search-wrap">
-            <CasesSearch onSearch={setSearchCase} />
-          </div>
-
-          {userIsAdmin || isLawyer(currentUser?.role) ? (
+        <div className="cases-header__actions">
+          {userIsAdmin ? (
             <button
               type="button"
               className="trash-entry-button"
-              title="Papelera"
-              aria-label="Papelera"
+              title="Papelera de expedientes"
+              aria-label="Papelera de expedientes"
               onClick={() => navigate('/dashboard/cases/papelera')}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -165,6 +172,69 @@ const CasesContainer = () => {
           ) : null}
         </div>
       </header>
+
+      <div className="cases-filter-bar">
+        <div className="cases-filter-bar__search">
+          <CasesSearch value={searchCase} onSearch={setSearchCase} />
+        </div>
+        <div className="cases-filter-bar__selects">
+          <select
+            className="cases-filter"
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.target.value)}
+            aria-label="Filtrar por estado"
+          >
+            <option value="all">Todos los estados</option>
+            {CASE_STATUS_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className="cases-filter"
+            value={instanceFilter}
+            onChange={(event) => setInstanceFilter(event.target.value)}
+            aria-label="Filtrar por instancia"
+          >
+            <option value="all">Todas las instancias</option>
+            <option value="judicial">Judicial (SISFE)</option>
+            <option value="extrajudicial">Extrajudicial</option>
+          </select>
+
+          {canWrite && lawyers.length > 1 && (
+            <select
+              className="cases-filter"
+              value={lawyerFilter}
+              onChange={(event) => setLawyerFilter(event.target.value)}
+              aria-label="Filtrar por abogado interviniente"
+            >
+              <option value="all">Todos los abogados</option>
+              {lawyers.map((lawyer) => (
+                <option key={lawyer.id} value={lawyer.id}>
+                  {lawyer.name}
+                </option>
+              ))}
+            </select>
+          )}
+
+          {hasActiveFilters && (
+            <button
+              type="button"
+              className="app-button app-button--secondary cases-filter-bar__clear"
+              onClick={() => {
+                setSearchCase('');
+                setStatusFilter('all');
+                setInstanceFilter('all');
+                setLawyerFilter('all');
+              }}
+            >
+              Limpiar
+            </button>
+          )}
+        </div>
+      </div>
 
       {error ? (
         <Alert className="cases-alert" variant="danger">
@@ -212,9 +282,9 @@ const CasesContainer = () => {
               <table className="cases-table">
                 <thead>
                   <tr>
-                    <th>Expediente / Título</th>
-                    <th>Cliente / Abogado</th>
-                    <th>Área</th>
+                    <th>Expediente / Carátula</th>
+                    <th>Cliente / Abogados</th>
+                    <th>Fuero</th>
                     <th>Estado</th>
                     <th className="cases-table__actions-head">Acciones Admin</th>
                   </tr>
@@ -294,12 +364,14 @@ const CasesContainer = () => {
                   caseNumber={legalCase.caseNumber}
                   title={legalCase.title}
                   clientName={legalCase.clientName}
+                  opposingParty={legalCase.opposingParty}
                   lawyerName={legalCase.lawyerName}
                   lawyerIds={legalCase.lawyerIds}
                   area={legalCase.area}
                   status={legalCase.status}
                   isExtrajudicial={legalCase.isExtrajudicial}
                   cuij={legalCase.cuij}
+                  court={legalCase.court}
                   criticalDeadlineDate={legalCase.criticalDeadlineDate}
                   criticalDeadlineLabel={legalCase.criticalDeadlineLabel}
                   currentUser={currentUser}

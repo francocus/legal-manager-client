@@ -329,12 +329,18 @@ const MobileCalendarView = ({
               type="button"
               className="app-button app-button--primary mcal-sheet__cta"
               onClick={() => {
-                const targetId = sheetAppointment.id;
+                const isCaseEv =
+                  sheetAppointment.kind === 'hearing' || sheetAppointment.kind === 'deadline';
+                const targetUrl = isCaseEv
+                  ? `/dashboard/cases/${sheetAppointment.caseId}`
+                  : `/dashboard/appointments/${sheetAppointment.id}`;
                 setSheetAppointment(null);
-                navigate(`/dashboard/appointments/${targetId}`);
+                navigate(targetUrl);
               }}
             >
-              Ver detalle completo
+              {sheetAppointment.kind === 'hearing' || sheetAppointment.kind === 'deadline'
+                ? 'Ir al expediente'
+                : 'Ver detalle completo'}
             </button>
           </div>
         </div>

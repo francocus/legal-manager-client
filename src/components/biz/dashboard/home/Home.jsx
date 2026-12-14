@@ -64,6 +64,19 @@ const Home = () => {
       .slice(0, 5);
   }, [cases]);
 
+  const upcomingHearings = useMemo(() => {
+    const todayKey = new Date().toISOString().slice(0, 10);
+    return cases
+      .filter(
+        (c) =>
+          c.nextHearingDate &&
+          c.nextHearingDate >= todayKey &&
+          !['cerrado', 'archivado'].includes(c.status.toLowerCase()),
+      )
+      .sort((a, b) => a.nextHearingDate.localeCompare(b.nextHearingDate))
+      .slice(0, 4);
+  }, [cases]);
+
   const profileIsComplete = isProfileComplete(user);
   const missingProfileFields = getProfileMissingFields(user);
   const missingProfileLabels = missingProfileFields
@@ -199,6 +212,31 @@ const Home = () => {
               )}
             </div>
           </div>
+
+          {upcomingHearings.length > 0 && (
+            <div className="app-panel home-panel mt-3">
+              <div className="home-panel-head">
+                <h3 className="app-panel__title">Próximas audiencias y comparecencias</h3>
+                <Link to="/dashboard/calendar">Ver agenda</Link>
+              </div>
+              <ul className="home-list">
+                {upcomingHearings.map((legalCase) => (
+                  <li key={legalCase.id}>
+                    <Link to={`/dashboard/cases/${legalCase.id}`}>
+                      <span className="home-list__date">
+                        {formatDate(legalCase.nextHearingDate, preferences.dateFormat)}
+                        {legalCase.nextHearingTime ? ` · ${legalCase.nextHearingTime} hs` : ''}
+                        {legalCase.nextHearingLocation ? ` · ${legalCase.nextHearingLocation}` : ''}
+                      </span>
+                      <span className="home-list__main">
+                        {legalCase.caseNumber} · {legalCase.title}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {isStaff && upcomingDeadlines.length > 0 && (
             <div className="app-panel home-panel mt-3">

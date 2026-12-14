@@ -1,11 +1,12 @@
 import { Form } from 'react-bootstrap';
 
-const AppointmentsSearch = ({ onSearch }) => {
+const AppointmentsSearch = ({ value, onSearch }) => {
   return (
     <Form.Control
       className="appointments-search"
       type="text"
-      placeholder="Buscar turno..."
+      value={value}
+      placeholder="Buscar por cliente, abogado, motivo o N° de causa..."
       aria-label="Buscar turno"
       onChange={(event) => onSearch(event.target.value)}
     />

@@ -5,10 +5,10 @@
 // incoming rows carry "Escrito"/"Generado"/... while uploads still send
 // integers (accepted by the same converter). Labels resolve both shapes.
 export const DOCUMENT_TYPE_OPTIONS = [
-  { value: 'escrito', label: 'Escrito', enumValue: 0 },
-  { value: 'expediente', label: 'Expediente', enumValue: 1 },
-  { value: 'contrato', label: 'Contrato', enumValue: 2 },
-  { value: 'prueba', label: 'Prueba', enumValue: 3 },
+  { value: 'escrito', label: 'Escrito judicial', enumValue: 0 },
+  { value: 'expediente', label: 'Cédula / Resolución SISFE', enumValue: 1 },
+  { value: 'contrato', label: 'Poder / Documentación', enumValue: 2 },
+  { value: 'prueba', label: 'Oficio / Prueba', enumValue: 3 },
 ];
 
 const GENERATED_LABEL = 'Generado';

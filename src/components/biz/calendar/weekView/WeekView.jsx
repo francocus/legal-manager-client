@@ -44,7 +44,9 @@ const WeekView = ({
                     />
                   ))
                 ) : (
-                  <p className="appointments-calendar__empty">Sin turnos</p>
+                  <p className="appointments-calendar__empty appointments-calendar__empty--clean">
+                    Libre
+                  </p>
                 )}
               </div>
             </div>

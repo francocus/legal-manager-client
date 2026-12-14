@@ -99,3 +99,29 @@ export const formatDateTime = (value, dateFormat = 'dd/mm/yyyy') => {
       : `${get('day')}/${get('month')}/${get('year')}`;
   return `${datePart} ${get('hour')}:${get('minute')} hs`;
 };
+
+export const formatPhone = (raw) => {
+  if (!raw) return '—';
+  const str = String(raw).trim();
+  const digits = str.replace(/[^\d]/g, '');
+  if (!digits) return str;
+
+  // Format 549 + area (3 or 4 digits) + local number cleanly
+  if (digits.startsWith('549') && digits.length >= 12) {
+    const rest = digits.slice(3);
+    // 4-digit area codes like 3471 (Cañada de Gómez) vs 3-digit like 341 (Rosario)
+    if (rest.startsWith('3471') && rest.length === 10) {
+      return `+54 9 3471 ${rest.slice(4, 6)}-${rest.slice(6)}`;
+    }
+    if (rest.startsWith('11') && rest.length === 10) {
+      return `+54 9 11 ${rest.slice(2, 6)}-${rest.slice(6)}`;
+    }
+    if (rest.length === 10) {
+      return `+54 9 ${rest.slice(0, 3)} ${rest.slice(3, 6)}-${rest.slice(6)}`;
+    }
+  }
+  if (digits.length === 10 && digits.startsWith('341')) {
+    return `341 ${digits.slice(3, 6)}-${digits.slice(6)}`;
+  }
+  return str;
+};

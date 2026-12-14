@@ -34,6 +34,7 @@ const AppointmentsContainer = () => {
 
   const [searchAppointment, setSearchAppointment] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [modalityFilter, setModalityFilter] = useState('all');
   const [showRequest, setShowRequest] = useState(false);
   const [appointmentToEdit, setAppointmentToEdit] = useState(null);
   const [appointmentToDelete, setAppointmentToDelete] = useState(null);
@@ -100,7 +101,8 @@ const AppointmentsContainer = () => {
     if (statusFilter !== 'all' && appointment.status.toLowerCase() !== statusFilter.toLowerCase()) {
       return false;
     }
-    if (user?.role === ROLES.ABOGADO) return appointment.lawyerId === user.id;
+    if (modalityFilter === 'virtual' && !appointment.isVirtual) return false;
+    if (modalityFilter === 'presencial' && appointment.isVirtual) return false;
     if (user?.role === ROLES.CLIENTE) return appointment.clientId === user.id;
     return true;
   });
@@ -126,35 +128,26 @@ const AppointmentsContainer = () => {
       <div className="appointments-toolbar">
         <div>
           <p className="appointments-toolbar__eyebrow">
-            {userIsAdmin ? 'Gestión de turnos' : 'Visualizá y gestioná los turnos'}
+            {userIsAdmin ? 'Gestión de turnos' : 'Consultas presenciales y por videollamada'}
           </p>
-          <h2>{userIsAdmin ? 'Gestión de turnos' : 'Turnos programados'}</h2>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+            <h2>{userIsAdmin ? 'Gestión de turnos' : 'Turnos programados'}</h2>
+            {!loading && (
+              <span className="cases-count-pill">
+                {filteredAppointments.length}{' '}
+                {filteredAppointments.length === 1 ? 'turno' : 'turnos'}
+              </span>
+            )}
+          </div>
         </div>
 
         <div className="appointments-toolbar__actions">
-          <select
-            className="appointments-filter"
-            value={statusFilter}
-            onChange={(event) => setStatusFilter(event.target.value)}
-            aria-label="Filtrar por estado"
-          >
-            {STATUS_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-
-          <div className="appointments-search-field">
-            <AppointmentsSearch onSearch={setSearchAppointment} />
-          </div>
-
           {userIsAdmin || isLawyer(user?.role) ? (
             <button
               type="button"
               className="trash-entry-button"
-              title="Papelera"
-              aria-label="Papelera"
+              title="Papelera de turnos"
+              aria-label="Papelera de turnos"
               onClick={() => navigate('/dashboard/appointments/papelera')}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -170,6 +163,51 @@ const AppointmentsContainer = () => {
           >
             {user?.role === ROLES.CLIENTE ? 'Solicitar turno' : 'Agendar turno'}
           </Button>
+        </div>
+      </div>
+
+      <div className="cases-filter-bar" style={{ marginBottom: 18 }}>
+        <div className="cases-filter-bar__search">
+          <AppointmentsSearch value={searchAppointment} onSearch={setSearchAppointment} />
+        </div>
+        <div className="cases-filter-bar__selects">
+          <select
+            className="appointments-filter"
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.target.value)}
+            aria-label="Filtrar por estado"
+          >
+            {STATUS_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className="appointments-filter"
+            value={modalityFilter}
+            onChange={(event) => setModalityFilter(event.target.value)}
+            aria-label="Filtrar por modalidad"
+          >
+            <option value="all">Todas las modalidades</option>
+            <option value="presencial">Presencial</option>
+            <option value="virtual">Videollamada</option>
+          </select>
+
+          {(searchAppointment.trim() || statusFilter !== 'all' || modalityFilter !== 'all') && (
+            <button
+              type="button"
+              className="app-button app-button--secondary cases-filter-bar__clear"
+              onClick={() => {
+                setSearchAppointment('');
+                setStatusFilter('all');
+                setModalityFilter('all');
+              }}
+            >
+              Limpiar
+            </button>
+          )}
         </div>
       </div>
 

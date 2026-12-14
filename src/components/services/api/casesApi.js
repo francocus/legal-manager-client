@@ -27,6 +27,8 @@ export const casesApi = {
         lawyerId: payload?.lawyerId,
         isExtrajudicial: Boolean(payload?.isExtrajudicial),
         cuij: payload?.isExtrajudicial ? null : payload?.cuij || null,
+        court: payload?.isExtrajudicial ? null : payload?.court || null,
+        opposingParty: payload?.opposingParty || null,
         medicalExpert: payload?.medicalExpert || null,
         checklistJson: payload?.checklistJson || null,
       },
@@ -43,6 +45,8 @@ export const casesApi = {
         notes: payload?.notes,
         isExtrajudicial: payload?.isExtrajudicial,
         cuij: payload?.isExtrajudicial ? '' : payload?.cuij ?? '',
+        court: payload?.isExtrajudicial ? '' : payload?.court ?? '',
+        opposingParty: payload?.opposingParty ?? '',
         medicalExpert: payload?.medicalExpert ?? '',
       },
     }),
@@ -56,6 +60,17 @@ export const casesApi = {
   sendReminderEmail: (id, kind = 'hearing') =>
     apiRequest(`/case/${id}/send-reminder-email?kind=${encodeURIComponent(kind)}`, {
       method: 'POST',
+    }),
+
+  sendChecklistEmail: (id) =>
+    apiRequest(`/case/${id}/send-checklist-email`, {
+      method: 'POST',
+    }),
+
+  translateMovement: (id, text) =>
+    apiRequest(`/case/${id}/translate-movement`, {
+      method: 'POST',
+      body: { text },
     }),
 
   setStatus: (id, status) =>

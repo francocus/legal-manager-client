@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AuthenticationContext } from './authentication.context';
 import { usersApi } from '../api/usersApi';
 import { TOKEN_KEY, USER_KEY } from '../consts/storageKeys';
@@ -11,9 +11,6 @@ const ROLE_CLAIM = 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role
 const NAME_IDENTIFIER_CLAIM =
   'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier';
 
-// The login endpoint answers only the short-lived token, so the session user
-// is rebuilt from the JWT claims (id, email, role) until the API adds a real
-// name claim.
 const buildUserFromClaims = (token, credentials = {}) => {
   const claims = decodeJwtPayload(token) ?? {};
   const email = claims[EMAIL_CLAIM] ?? claims.email ?? credentials.email ?? '';
@@ -51,16 +48,55 @@ export const AuthenticationContextProvider = ({ children }) => {
     setUser(nextUser);
   };
 
+  const hydrateUserProfile = async (baseUser) => {
+    if (!baseUser?.id) return baseUser;
+    try {
+      const fullProfile = await usersApi.getById(baseUser.id);
+      if (!fullProfile) return baseUser;
+      const merged = {
+        ...baseUser,
+        ...fullProfile,
+        role: baseUser.role || fullProfile.role,
+      };
+      localStorage.setItem(USER_KEY, JSON.stringify(merged));
+      setUser(merged);
+      return merged;
+    } catch {
+      return baseUser;
+    }
+  };
+
+  // Hydrate full user details if an existing session was restored from JWT claims only.
+  useEffect(() => {
+    if (!token || !user?.id) return;
+    const missingDetails = user.name === user.email || (user.phone === undefined && user.address === undefined && user.schedule === undefined);
+    if (!missingDetails) return;
+
+    let cancelled = false;
+    usersApi
+      .getById(user.id)
+      .then((fullProfile) => {
+        if (cancelled || !fullProfile) return;
+        setUser((prev) => {
+          if (!prev) return prev;
+          const next = { ...prev, ...fullProfile, role: prev.role || fullProfile.role };
+          localStorage.setItem(USER_KEY, JSON.stringify(next));
+          return next;
+        });
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [token, user?.id, user?.name, user?.email, user?.phone, user?.address, user?.schedule]);
+
   const handleUserLogin = async (credentials) => {
-    // POST /auth/login answers only { token } (a 15-minute JWT): there is no
-    // user body, so the user is rebuilt from the token claims and name stays
-    // the email until the API exposes a real name claim.
-    const { token } = await usersApi.login(credentials);
-    const user = buildUserFromClaims(token, credentials);
-
-    persistSession(token, user);
-
-    return { token, user };
+    const { token: nextToken } = await usersApi.login(credentials);
+    const baseUser = buildUserFromClaims(nextToken, credentials);
+    persistSession(nextToken, baseUser);
+    const hydrated = await hydrateUserProfile(baseUser);
+    return { token: nextToken, user: hydrated };
   };
 
   const handleUserRegister = async (form) => {

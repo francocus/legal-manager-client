@@ -12,6 +12,8 @@ const buildInitialValues = (legalCase, currentUser) => ({
   ...(legalCase ?? {}),
   isExtrajudicial: Boolean(legalCase?.isExtrajudicial),
   cuij: legalCase?.cuij ?? '',
+  court: legalCase?.court ?? '',
+  opposingParty: legalCase?.opposingParty ?? '',
   medicalExpert: legalCase?.medicalExpert ?? '',
   lawyerId:
     currentUser?.role === ROLES.ABOGADO
@@ -64,6 +66,8 @@ const CaseDetails = ({
         notes: formValues.notes,
         isExtrajudicial: Boolean(formValues.isExtrajudicial),
         cuij: formValues.isExtrajudicial ? '' : String(formValues.cuij ?? '').trim(),
+        court: formValues.isExtrajudicial ? '' : String(formValues.court ?? '').trim(),
+        opposingParty: String(formValues.opposingParty ?? '').trim(),
         medicalExpert: String(formValues.medicalExpert ?? '').trim(),
         lawyerId: currentUser?.role === ROLES.ABOGADO ? currentUser.id : formValues.lawyerId,
       };
@@ -135,14 +139,14 @@ const CaseDetails = ({
           <Row>
             <Col md={12}>
               <Form.Group className="mb-3" controlId="title">
-                <Form.Label>Título</Form.Label>
+                <Form.Label>Carátula</Form.Label>
                 <Form.Control
                   name="title"
                   value={values.title ?? ''}
                   onChange={handleChange}
                   isInvalid={Boolean(errors.title)}
                   type="text"
-                  placeholder="Ingresar título"
+                  placeholder="Ej. Gómez, Juan c/ La Segunda ART s/ Accidente de Trabajo"
                 />
                 {fieldError('title')}
               </Form.Group>
@@ -152,7 +156,7 @@ const CaseDetails = ({
           <Row>
             <Col md={12}>
               <Form.Group className="mb-3" controlId="area">
-                <Form.Label>Especialidades / Áreas <span className="text-danger">*</span></Form.Label>
+                <Form.Label>Fuero / Especialidades <span className="text-danger">*</span></Form.Label>
                 <SpecialtiesSelector
                   selected={values.area ?? ''}
                   returnAsString
@@ -185,14 +189,14 @@ const CaseDetails = ({
           <Row>
             <Col md={6}>
               <Form.Group className="mb-3" controlId="isExtrajudicial">
-                <Form.Label>Tipo de gestión</Form.Label>
+                <Form.Label>Instancia</Form.Label>
                 <Form.Select
                   name="isExtrajudicial"
                   value={values.isExtrajudicial ? 'extrajudicial' : 'judicial'}
                   onChange={(e) => setValue('isExtrajudicial', e.target.value === 'extrajudicial')}
                 >
-                  <option value="judicial">Judicial</option>
-                  <option value="extrajudicial">Extrajudicial</option>
+                  <option value="judicial">Judicial (SISFE / Tribunales)</option>
+                  <option value="extrajudicial">Extrajudicial (Prejudicial / Reclamo)</option>
                 </Form.Select>
               </Form.Group>
             </Col>
@@ -207,6 +211,39 @@ const CaseDetails = ({
                   type="text"
                   disabled={values.isExtrajudicial}
                   placeholder={values.isExtrajudicial ? 'Extrajudicial' : 'Ej. 21-02948172-4'}
+                />
+              </Form.Group>
+            </Col>
+          </Row>
+
+          <Row>
+            <Col md={6}>
+              <Form.Group className="mb-3" controlId="court">
+                <Form.Label>Juzgado / Tribunal / Organismo</Form.Label>
+                <Form.Control
+                  name="court"
+                  value={values.court ?? ''}
+                  onChange={handleChange}
+                  type="text"
+                  disabled={values.isExtrajudicial}
+                  placeholder={
+                    values.isExtrajudicial
+                      ? 'Se asigna al judicializar en SISFE'
+                      : 'Ej. Juzg. Laboral 3ª Nom. — Rosario'
+                  }
+                />
+              </Form.Group>
+            </Col>
+
+            <Col md={6}>
+              <Form.Group className="mb-3" controlId="opposingParty">
+                <Form.Label>Contraparte / ART / Aseguradora</Form.Label>
+                <Form.Control
+                  name="opposingParty"
+                  value={values.opposingParty ?? ''}
+                  onChange={handleChange}
+                  type="text"
+                  placeholder="Ej. Prevención ART S.A. / La Segunda Seguros"
                 />
               </Form.Group>
             </Col>

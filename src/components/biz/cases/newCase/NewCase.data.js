@@ -9,6 +9,8 @@ export const initialCaseForm = {
   lawyerId: '',
   isExtrajudicial: false,
   cuij: '',
+  court: '',
+  opposingParty: '',
   medicalExpert: '',
   templateKey: '',
 };

@@ -735,3 +735,85 @@ export const buildHearingReminderWhatsAppUrl = ({
   const base = phone ? `https://wa.me/${phone}` : 'https://wa.me/';
   return `${base}?text=${encodeURIComponent(message)}`;
 };
+
+export const SANTA_FE_MOVEMENT_TYPES = [
+  'Decreto / Resolución SISFE',
+  'Cédula electrónica',
+  'Escrito presentado',
+  'Oficio / Prueba informativa',
+  'Pericia / Junta Médica',
+  'Audiencia / Comparecencia',
+  'Autos para sentencia',
+  'Gestión extrajudicial',
+];
+
+const toCalendarUtcStamp = (dateStr, timeStr = '09:00') => {
+  if (!dateStr) return '';
+  const [y, m, d] = String(dateStr).split('-').map(Number);
+  const [hh, mm] = String(timeStr || '09:00').split(':').map((v) => Number(v) || 0);
+  // Argentina is UTC-3 -> add 3 hours to get UTC
+  const dt = new Date(Date.UTC(y, (m || 1) - 1, d || 1, hh + 3, mm, 0));
+  const pad2 = (n) => String(n).padStart(2, '0');
+  return `${dt.getUTCFullYear()}${pad2(dt.getUTCMonth() + 1)}${pad2(dt.getUTCDate())}T${pad2(dt.getUTCHours())}${pad2(dt.getUTCMinutes())}00Z`;
+};
+
+export const buildGoogleCalendarUrl = ({ title, date, time = '09:00', endTime, location = '', details = '' }) => {
+  if (!date) return '#';
+  const start = toCalendarUtcStamp(date, time);
+  let end = endTime ? toCalendarUtcStamp(date, endTime) : '';
+  if (!end) {
+    const [hh, mm] = String(time || '09:00').split(':').map((v) => Number(v) || 0);
+    const nextHour = `${String((hh + 1) % 24).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+    end = toCalendarUtcStamp(date, nextHour);
+  }
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: title || 'Cantori Abogados',
+    dates: `${start}/${end}`,
+    details: details || '',
+    location: location || 'Cantori Abogados · Rosario',
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+};
+
+export const downloadIcsEvent = ({ uid, title, date, time = '09:00', endTime, location = '', details = '', filename = 'evento-cantori.ics' }) => {
+  if (!date) return;
+  const start = toCalendarUtcStamp(date, time);
+  let end = endTime ? toCalendarUtcStamp(date, endTime) : '';
+  if (!end) {
+    const [hh, mm] = String(time || '09:00').split(':').map((v) => Number(v) || 0);
+    const nextHour = `${String((hh + 1) % 24).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+    end = toCalendarUtcStamp(date, nextHour);
+  }
+  const esc = (s) =>
+    String(s ?? '')
+      .replace(/\\/g, '\\\\')
+      .replace(/;/g, '\\;')
+      .replace(/,/g, '\\,')
+      .replace(/\r?\n/g, '\\n');
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Cantori Abogados//LegalManager//ES',
+    'BEGIN:VEVENT',
+    `UID:${uid || Date.now()}@cantoriabogados.com.ar`,
+    `DTSTAMP:${toCalendarUtcStamp(new Date().toISOString().slice(0, 10), '12:00')}`,
+    `DTSTART:${start}`,
+    `DTEND:${end}`,
+    `SUMMARY:${esc(title)}`,
+    `LOCATION:${esc(location)}`,
+    `DESCRIPTION:${esc(details)}`,
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n');
+
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+};

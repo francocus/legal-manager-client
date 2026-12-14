@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { FileText } from 'lucide-react';
+import { AlertTriangle, ArrowUpRight, FileText, Pencil, Trash2 } from 'lucide-react';
 import { getDeadlineUrgency, getStatusClass, getStatusLabel } from '../../cases/Cases.data';
 import { isAdmin } from '../../../services/consts/roles';
 
@@ -9,99 +9,130 @@ const CasesItem = ({
   caseNumber,
   title,
   clientName,
+  opposingParty,
   lawyerName,
-  lawyerIds,
   area,
   status,
   isExtrajudicial,
   cuij,
+  court,
   criticalDeadlineDate,
   criticalDeadlineLabel,
   onEdit,
   onDelete,
 }) => {
   const canEdit = isAdmin(currentUser?.role) || currentUser?.role === 'abogado';
+  const canDelete = isAdmin(currentUser?.role);
   const deadlineUrgency =
     status !== 'cerrado' ? getDeadlineUrgency(criticalDeadlineDate) : null;
-  const canDelete =
-    isAdmin(currentUser?.role) ||
-    (currentUser?.role === 'abogado' &&
-      (lawyerIds?.includes(currentUser?.id) || lawyerName?.includes(currentUser?.name)));
 
   return (
     <article className="cases-item cases-item--folder">
       <div className="cases-item__folder">
         <Link to={`/dashboard/cases/${id}`} className="cases-item__link">
-          <span className="cases-item__tab">
-            <FileText size={13} className="cases-item__tab-icon" aria-hidden="true" />
-            <span className="cases-item__label">
-              {caseNumber}
-              {isExtrajudicial ? ' · Extrajudicial' : cuij ? ` · CUIJ ${cuij}` : ''}
-            </span>
-          </span>
-          <div className="cases-item__row">
-            <h2 className="cases-item__title">{title}</h2>
+          <div className="cases-item__top-bar">
+            <div className="cases-item__identifiers">
+              <span className="cases-item__number">
+                <FileText size={13} aria-hidden="true" />
+                {caseNumber}
+              </span>
+              <span
+                className={`cases-item__instance-chip ${
+                  isExtrajudicial ? 'is-extrajudicial' : 'is-judicial'
+                }`}
+              >
+                {isExtrajudicial ? 'Extrajudicial' : cuij ? `CUIJ ${cuij}` : 'Judicial'}
+              </span>
+            </div>
             <span className={`cases-item__status ${getStatusClass(status)}`}>
               {getStatusLabel(status)}
             </span>
           </div>
-          <div className="cases-item__meta">
-            <span>
-              <b>Cliente</b> {clientName}
-            </span>
-            <span>
-              <b>Abogado</b> {lawyerName}
-            </span>
-            <span>
-              <b>Área</b> {area || '—'}
-            </span>
-            {deadlineUrgency && deadlineUrgency.level !== 'normal' && (
-              <span
-                style={{
-                  color: deadlineUrgency.color,
-                  background: deadlineUrgency.bg,
-                  border: `1px solid ${deadlineUrgency.border}`,
-                  borderRadius: 999,
-                  padding: '2px 8px',
-                  fontSize: '0.75rem',
-                  fontWeight: 600,
-                }}
-              >
-                {deadlineUrgency.badge}
+
+          <h2 className="cases-item__title">{title}</h2>
+
+          <dl className="cases-item__meta-grid">
+            <div>
+              <dt>Cliente</dt>
+              <dd>{clientName}</dd>
+            </div>
+            {opposingParty ? (
+              <div>
+                <dt>Contraparte</dt>
+                <dd>{opposingParty}</dd>
+              </div>
+            ) : (
+              <div>
+                <dt>Fuero</dt>
+                <dd>{area || '—'}</dd>
+              </div>
+            )}
+            <div>
+              <dt>Abogado/s</dt>
+              <dd>{lawyerName}</dd>
+            </div>
+            {opposingParty && (
+              <div>
+                <dt>Fuero</dt>
+                <dd>{area || '—'}</dd>
+              </div>
+            )}
+            {court && !isExtrajudicial && (
+              <div className="cases-item__meta-full">
+                <dt>Radicación / Juzgado</dt>
+                <dd>{court}</dd>
+              </div>
+            )}
+          </dl>
+
+          {deadlineUrgency && deadlineUrgency.level !== 'normal' && (
+            <div
+              className="cases-item__deadline-banner"
+              style={{
+                color: deadlineUrgency.color,
+                background: deadlineUrgency.bg,
+                borderColor: deadlineUrgency.border,
+              }}
+            >
+              <AlertTriangle size={14} style={{ flexShrink: 0 }} />
+              <span>
+                <strong>{deadlineUrgency.badge}</strong>
                 {criticalDeadlineLabel ? ` · ${criticalDeadlineLabel}` : ''}
               </span>
-            )}
-          </div>
+            </div>
+          )}
         </Link>
 
-        {canEdit ? (
-          <div className="cases-item__footer">
-            <button
-              className="cases-item__action cases-item__action--edit"
-              type="button"
-              title="Editar expediente"
-              aria-label="Editar expediente"
-              onClick={() => onEdit?.(id)}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M4 17.25V20h2.75L18.81 7.94l-2.75-2.75L4 17.25Zm14.71-9.54a.996.996 0 0 0 0-1.41l-1.01-1.01a.996.996 0 1 0-1.41 1.41l1.01 1.01c.39.39 1.03.39 1.41 0Z" />
-              </svg>
-            </button>
-            {canDelete ? (
+        <div className="cases-item__card-footer">
+          <Link to={`/dashboard/cases/${id}`} className="cases-item__open-link">
+            Abrir expediente <ArrowUpRight size={14} />
+          </Link>
+
+          {canEdit && (
+            <div className="cases-item__card-actions">
               <button
-                className="cases-item__action cases-item__action--delete"
+                className="cases-item__icon-btn"
                 type="button"
-                title="Eliminar expediente"
-                aria-label="Eliminar expediente"
-                onClick={() => onDelete?.(id)}
+                title="Editar datos de la causa"
+                aria-label="Editar expediente"
+                onClick={() => onEdit?.(id)}
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <path d="M9 3.75h6l1 1.5H20v1.5H4v-1.5h4l1-1.5Zm1.5 5.25h1.5v7.5h-1.5v-7.5Zm4.5 0h1.5v7.5H15v-7.5Zm-8.25 0h1.5v7.5h-1.5v-7.5Zm1.5 11.25h9A1.75 1.75 0 0 0 19 18v-8.25H5V18c0 .97.78 1.75 1.75 1.75Z" />
-                </svg>
+                <Pencil size={14} />
               </button>
-            ) : null}
-          </div>
-        ) : null}
+              {canDelete && (
+                <button
+                  className="cases-item__icon-btn cases-item__icon-btn--danger"
+                  type="button"
+                  title="Enviar a papelera"
+                  aria-label="Eliminar expediente"
+                  onClick={() => onDelete?.(id)}
+                >
+                  <Trash2 size={14} />
+                </button>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </article>
   );

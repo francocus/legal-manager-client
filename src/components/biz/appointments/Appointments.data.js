@@ -41,14 +41,17 @@ export const parseAppointmentDateParts = (dateStr) => {
 
 export const getStatusClass = (status) => {
   const normalizedStatus = normalizeText(status).replace(/\s+/g, '-');
+  if (normalizedStatus === 'audiencia') return 'is-hearing';
   if (normalizedStatus === 'confirmado') return 'is-confirmed';
   if (normalizedStatus === 'pendiente') return 'is-pending';
   if (normalizedStatus === 'cancelado') return 'is-cancelled';
-  if (['finalizado', 'completado'].includes(normalizedStatus)) return 'is-finished';
+  if (['finalizado', 'completado', 'vencimiento'].includes(normalizedStatus)) return 'is-finished';
   return '';
 };
 
 export const getAppointmentAccent = (appointment) => {
+  if (appointment?.kind === 'deadline') return 'is-danger';
+  if (appointment?.kind === 'hearing') return 'is-info';
   const normalizedStatus = normalizeText(appointment.status);
   // Status palette: confirmado = green (is-primary), pendiente = amber,
   // cancelado = grey, finalizado = red. The same accents drive the calendar.

@@ -9,7 +9,7 @@ const AppointmentChip = ({ appointment, compact = false, selected, onSelect }) =
       onClick={() => onSelect(appointment)}
     >
       <span className="appointment-chip__time">
-        {appointment.time} - {appointment.endTime}
+        {appointment.endTime ? `${appointment.time} - ${appointment.endTime}` : appointment.time}
       </span>
       <span className={`appointment-chip__client ${accentClass}`}>{appointment.clientName}</span>
     </button>

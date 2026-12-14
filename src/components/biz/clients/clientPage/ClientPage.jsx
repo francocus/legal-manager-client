@@ -3,6 +3,7 @@ import { Alert, Button } from 'react-bootstrap';
 import { Link, useNavigate, useParams } from 'react-router';
 import { FileText, Mail, Phone, UserRound } from 'lucide-react';
 import { useDashboardData } from '../../../services/data/dashboardData.context';
+import { formatPhone } from '../../../services/utils/format';
 import { getStatusClass, getStatusLabel } from '../../cases/Cases.data';
 import '../clients.css';
 
@@ -66,7 +67,8 @@ const ClientPage = () => {
             <Mail size={16} /> {client.email || 'Sin correo registrado'}
           </p>
           <p className="client-page__contact">
-            <Phone size={16} /> {client.phone || 'Sin teléfono registrado'}
+            <Phone size={16} />{' '}
+            {client.phone ? formatPhone(client.phone) : 'Sin teléfono registrado'}
           </p>
         </div>
       </div>

@@ -68,5 +68,18 @@ export const appointmentsApi = {
       },
     }),
 
+  updateDetails: (id, payload) =>
+    apiRequest(`/appointment/${id}/details`, {
+      method: 'PATCH',
+      body: {
+        title: payload?.title,
+        reason: payload?.reason ?? null,
+        location: payload?.location ?? null,
+        notes: payload?.notes ?? null,
+        isVirtual: Boolean(payload?.isVirtual),
+        meetingUrl: payload?.isVirtual ? payload?.meetingUrl || null : null,
+      },
+    }),
+
   remove: (id) => apiRequest(`/appointment/${id}`, { method: 'DELETE' }),
 };

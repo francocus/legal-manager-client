@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Form } from 'react-bootstrap';
+import { Form, Modal } from 'react-bootstrap';
 import { documentsApi } from '../../../services/api/documentsApi';
 import {
   DOCUMENT_TYPE_OPTIONS,
@@ -32,6 +32,8 @@ const CaseDocuments = ({ legalCase, currentUser }) => {
   const [dragActive, setDragActive] = useState(false);
   const [pendingDelete, setPendingDelete] = useState(null);
   const [draft, setDraft] = useState(null);
+  const [previewDoc, setPreviewDoc] = useState(null);
+  const [loadingPreviewId, setLoadingPreviewId] = useState(null);
   const fileInputRef = useRef(null);
 
   const canWrite = isAdmin(currentUser?.role) || isLawyer(currentUser?.role);
@@ -86,13 +88,23 @@ const CaseDocuments = ({ legalCase, currentUser }) => {
   const stageFile = (selected) => {
     if (!selected) return;
 
-    const looksLikePdf =
-      selected.type === 'application/pdf' ||
-      String(selected.name ?? '')
-        .toLowerCase()
-        .endsWith('.pdf');
-    if (!looksLikePdf) {
-      showToast({ variant: 'warning', message: 'Solo se aceptan archivos PDF.' });
+    const lowerName = String(selected.name ?? '').toLowerCase();
+    const mime = String(selected.type ?? '').toLowerCase();
+    const isAllowed =
+      mime === 'application/pdf' ||
+      mime === 'image/jpeg' ||
+      mime === 'image/jpg' ||
+      mime === 'image/png' ||
+      lowerName.endsWith('.pdf') ||
+      lowerName.endsWith('.jpg') ||
+      lowerName.endsWith('.jpeg') ||
+      lowerName.endsWith('.png');
+
+    if (!isAllowed) {
+      showToast({
+        variant: 'warning',
+        message: 'Solo se aceptan archivos PDF o imágenes JPG/PNG.',
+      });
       return;
     }
 
@@ -183,6 +195,27 @@ const CaseDocuments = ({ legalCase, currentUser }) => {
     } catch (error) {
       showToast({ variant: 'danger', message: error.message });
     }
+  };
+
+  const handlePreview = async (doc) => {
+    try {
+      setLoadingPreviewId(doc.id);
+      const { blob } = await documentsApi.download(doc.id);
+      const url = URL.createObjectURL(blob);
+      const isImage =
+        String(doc.contentType ?? '').startsWith('image/') ||
+        /\.(jpg|jpeg|png)$/i.test(doc.fileName || '');
+      setPreviewDoc({ doc, url, isImage });
+    } catch (error) {
+      showToast({ variant: 'danger', message: error.message || 'No se pudo abrir la vista previa.' });
+    } finally {
+      setLoadingPreviewId(null);
+    }
+  };
+
+  const closePreview = () => {
+    if (previewDoc?.url) URL.revokeObjectURL(previewDoc.url);
+    setPreviewDoc(null);
   };
 
   // One draft at a time: generating again simply replaces the previous one.
@@ -286,14 +319,16 @@ const CaseDocuments = ({ legalCase, currentUser }) => {
                   key={fileInputKey}
                   ref={fileInputRef}
                   type="file"
-                  accept="application/pdf,.pdf"
-                  aria-label="Archivo PDF (hasta 10 MB)"
+                  accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png"
+                  aria-label="Archivo PDF o imagen JPG/PNG (hasta 10 MB)"
                   hidden
                   onChange={handleFileInputChange}
                 />
-                <span className="case-docs__dropzone-title">Arrastrá tu PDF acá</span>
+                <span className="case-docs__dropzone-title">
+                  Arrastrá un PDF o imagen (JPG/PNG) acá
+                </span>
                 <span className="case-docs__dropzone-subtitle">
-                  o hacé clic para buscar archivos
+                  Escritos SISFE, DNI, recibos o presupuestos · máx. 10 MB
                 </span>
               </div>
               {file ? (
@@ -454,6 +489,14 @@ const CaseDocuments = ({ legalCase, currentUser }) => {
                   <button
                     type="button"
                     className="app-button app-button--secondary"
+                    disabled={loadingPreviewId === doc.id}
+                    onClick={() => handlePreview(doc)}
+                  >
+                    {loadingPreviewId === doc.id ? 'Abriendo...' : 'Vista previa'}
+                  </button>
+                  <button
+                    type="button"
+                    className="app-button app-button--secondary"
                     onClick={() => handleDownload(doc)}
                   >
                     Descargar
@@ -483,6 +526,32 @@ const CaseDocuments = ({ legalCase, currentUser }) => {
         itemName={pendingDelete?.fileName}
         confirmLabel="Sí, dar de baja"
       />
+
+      <Modal show={Boolean(previewDoc)} onHide={closePreview} size="lg" centered>
+        <Modal.Header closeButton>
+          <Modal.Title style={{ fontSize: '1rem', wordBreak: 'break-word' }}>
+            {previewDoc?.doc?.fileName}
+          </Modal.Title>
+        </Modal.Header>
+        <Modal.Body style={{ padding: 12 }}>
+          {previewDoc?.isImage ? (
+            <img
+              src={previewDoc.url}
+              alt={previewDoc.doc?.fileName}
+              style={{ width: '100%', maxHeight: '72vh', objectFit: 'contain', borderRadius: 8 }}
+            />
+          ) : previewDoc?.url ? (
+            <object
+              data={previewDoc.url}
+              type="application/pdf"
+              width="100%"
+              height="520"
+            >
+              Tu navegador no puede mostrar el PDF acá. Usá el botón Descargar.
+            </object>
+          ) : null}
+        </Modal.Body>
+      </Modal>
     </section>
   );
 };
