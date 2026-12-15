@@ -39,6 +39,11 @@ import {
   getStatusLabel,
 } from '../Cases.data';
 import '../cases.css';
+import NotFound from '../../../routes/notFound/NotFound';
+
+const isValidEntityId = (value) =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(value ?? '')) ||
+  /^cantori-/i.test(String(value ?? ''));
 
 const getArgentinaTodayIso = () => {
   const parts = new Intl.DateTimeFormat('en-CA', {
@@ -560,6 +565,10 @@ const CasePage = () => {
       setChangingStatus(false);
     }
   };
+
+  if (!isValidEntityId(caseId)) {
+    return <NotFound />;
+  }
 
   if (loading) {
     return (

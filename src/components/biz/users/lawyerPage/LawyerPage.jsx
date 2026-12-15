@@ -5,7 +5,12 @@ import { Award, Briefcase, CalendarClock, FileText, Mail, Phone, UserRound } fro
 import { useDashboardData } from '../../../services/data/dashboardData.context';
 import { ROLES } from '../../../services/consts/roles';
 import { getStatusClass, getStatusLabel } from '../../cases/Cases.data';
+import NotFound from '../../../routes/notFound/NotFound';
 import '../../clients/clients.css';
+
+const isValidEntityId = (value) =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(value ?? '')) ||
+  /^cantori-/i.test(String(value ?? ''));
 
 const SCHEDULE_DAY_LABELS = {
   0: 'Dom',
@@ -67,6 +72,10 @@ const LawyerPage = () => {
     });
     return (clients ?? []).filter((c) => linkedIds.has(String(c.id)));
   }, [lawyerCases, appointments, clients, userId]);
+
+  if (!isValidEntityId(userId)) {
+    return <NotFound />;
+  }
 
   if (loading) {
     return (

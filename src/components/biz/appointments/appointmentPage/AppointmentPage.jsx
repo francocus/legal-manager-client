@@ -26,7 +26,12 @@ import {
   downloadIcsEvent,
 } from '../../../services/demo/cantoriDemoStore';
 import NewAppointment from '../newAppointment/NewAppointment';
+import NotFound from '../../../routes/notFound/NotFound';
 import '../appointments.css';
+
+const isValidEntityId = (value) =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(value ?? '')) ||
+  /^cantori-/i.test(String(value ?? ''));
 
 const AppointmentPage = () => {
   const { appointmentId } = useParams();
@@ -121,6 +126,10 @@ const AppointmentPage = () => {
       setSavingDetails(false);
     }
   };
+
+  if (!isValidEntityId(appointmentId)) {
+    return <NotFound />;
+  }
 
   if (loading) {
     return (

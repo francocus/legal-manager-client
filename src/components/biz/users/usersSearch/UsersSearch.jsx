@@ -7,16 +7,14 @@ const UsersSearch = ({
   ariaLabel = 'Buscar usuario',
 }) => {
   return (
-    <Form.Group controlId="searchUser">
-      <Form.Control
-        className="users-search"
-        type="text"
-        value={value}
-        placeholder={placeholder}
-        aria-label={ariaLabel}
-        onChange={(event) => onSearch(event.target.value)}
-      />
-    </Form.Group>
+    <Form.Control
+      className="cases-search"
+      type="text"
+      value={value}
+      placeholder={placeholder}
+      aria-label={ariaLabel}
+      onChange={(event) => onSearch(event.target.value)}
+    />
   );
 };
 

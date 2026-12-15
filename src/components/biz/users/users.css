@@ -162,19 +162,20 @@
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 355px);
+  max-height: calc(100vh - 305px);
 }
 
 .users-table thead {
   display: table;
   width: 100%;
   table-layout: fixed;
+  flex: 0 0 auto;
 }
 
 .users-table tbody {
   display: block;
   overflow-y: auto;
-  max-height: calc(100vh - 340px);
+  max-height: calc(100vh - 365px);
 }
 
 .users-table tbody tr {
@@ -1105,5 +1106,12 @@ body.users-modal-open {
     justify-content: flex-start;
     flex-wrap: wrap;
     gap: 8px;
+  }
+}
+
+@media (min-width: 769px) {
+  .users-panel--admin,
+  .clients-panel--admin {
+    padding-bottom: 0;
   }
 }
