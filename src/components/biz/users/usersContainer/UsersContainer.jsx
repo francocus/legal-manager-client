@@ -32,6 +32,7 @@ const UsersContainer = () => {
 
   const [searchUser, setSearchUser] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
+  const [verifyingId, setVerifyingId] = useState(null);
   const [showNewUser, setShowNewUser] = useState(false);
   const [userToEdit, setUserToEdit] = useState(null);
   const [userToDelete, setUserToDelete] = useState(null);
@@ -84,6 +85,22 @@ const UsersContainer = () => {
         message: deleteError.message || 'No se pudo eliminar el usuario.',
       });
       throw deleteError;
+    }
+  };
+
+  const handleVerifyUser = async (id) => {
+    setVerifyingId(id);
+    try {
+      await usersApi.confirmEmailByAdmin(id);
+      await Promise.all([refreshUsers(), refreshLawyers(), refreshClients()]);
+      showToast({ variant: 'success', message: 'Cuenta verificada correctamente.' });
+    } catch (verifyError) {
+      showToast({
+        variant: 'danger',
+        message: verifyError.message || 'No se pudo verificar la cuenta.',
+      });
+    } finally {
+      setVerifyingId(null);
     }
   };
 
@@ -209,6 +226,9 @@ const UsersContainer = () => {
                   email={userEntry.email}
                   role={userEntry.role}
                   active={userEntry.active}
+                  emailConfirmed={userEntry.emailConfirmed}
+                  verifying={verifyingId === userEntry.id}
+                  onVerify={handleVerifyUser}
                   isCurrentUser={userEntry.id === currentUser?.id}
                   onSelect={
                     userEntry.role === ROLES.ABOGADO

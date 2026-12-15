@@ -292,7 +292,8 @@
 
 .dashboard-calendar__board .appointments-month-view__grid {
   height: 100%;
-  overflow: visible;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .dashboard-calendar__board .appointments-week-view {

@@ -326,10 +326,22 @@
   color: #e3fff0;
 }
 
+.user-chip--status.is-unverified {
+  background: rgba(235, 177, 85, 0.18);
+  border-color: rgba(235, 177, 85, 0.45);
+  color: #fde68a;
+}
+
 .user-chip--status.is-inactive {
   background: rgba(140, 158, 180, 0.22);
   border-color: rgba(140, 158, 180, 0.4);
   color: #ffffff;
+}
+
+.user-action--verify {
+  background: rgba(45, 130, 64, 0.35);
+  border-color: rgba(80, 195, 100, 0.5);
+  color: #dff5e9;
 }
 
 .user-actions {
@@ -824,10 +836,22 @@ body.users-modal-open {
   color: #093d22 !important;
 }
 
+[data-bs-theme='light'] .user-chip--status.is-unverified {
+  background: rgba(235, 177, 85, 0.22) !important;
+  border-color: rgba(235, 177, 85, 0.5) !important;
+  color: #8a5a0f !important;
+}
+
 [data-bs-theme='light'] .user-chip--status.is-inactive {
   background: rgba(217, 93, 93, 0.25) !important;
   border-color: rgba(217, 93, 93, 0.5) !important;
   color: #6b1414 !important;
+}
+
+[data-bs-theme='light'] .user-action--verify {
+  background: rgba(45, 130, 64, 0.14);
+  border-color: rgba(45, 130, 64, 0.35);
+  color: #166534;
 }
 
 [data-bs-theme='light'] .user-action {

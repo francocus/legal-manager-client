@@ -4,7 +4,11 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { FileText, Mail, Phone, UserRound } from 'lucide-react';
 import { useDashboardData } from '../../../services/data/dashboardData.context';
 import { getStatusClass, getStatusLabel } from '../../cases/Cases.data';
+import NotFound from '../../../routes/notFound/NotFound';
 import '../clients.css';
+
+const isValidEntityId = (value) =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(value ?? ''));
 
 const ClientPage = () => {
   const { clientId } = useParams();
@@ -17,6 +21,10 @@ const ClientPage = () => {
     () => cases.filter((legalCase) => String(legalCase.clientId) === String(clientId)),
     [cases, clientId],
   );
+
+  if (!isValidEntityId(clientId)) {
+    return <NotFound />;
+  }
 
   if (loading) {
     return (

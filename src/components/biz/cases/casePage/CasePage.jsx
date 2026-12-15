@@ -12,7 +12,11 @@ import { ROLES } from '../../../services/consts/roles';
 import CaseDetails from '../caseDetails/CaseDetails';
 import CaseDocuments from '../caseDocuments/CaseDocuments';
 import { getStatusClass, getStatusLabel, CASE_STATUS_OPTIONS } from '../Cases.data';
+import NotFound from '../../../routes/notFound/NotFound';
 import '../cases.css';
+
+const isValidEntityId = (value) =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(value ?? ''));
 
 // Sub-component: dropdown + button to add a lawyer to the case.
 const AddLawyerRow = ({ caseId, assignedIds, lawyers, onAdded, onError }) => {
@@ -126,6 +130,10 @@ const CasePage = () => {
       setChangingStatus(false);
     }
   };
+
+  if (!isValidEntityId(caseId)) {
+    return <NotFound />;
+  }
 
   if (loading) {
     return (

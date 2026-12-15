@@ -26,6 +26,7 @@ const ClientsContainer = () => {
   const { showToast } = useToast();
 
   const [searchClient, setSearchClient] = useState('');
+  const [verifyingId, setVerifyingId] = useState(null);
   const [showNewClient, setShowNewClient] = useState(false);
   const [clientToEdit, setClientToEdit] = useState(null);
   const [clientToDelete, setClientToDelete] = useState(null);
@@ -89,6 +90,25 @@ const ClientsContainer = () => {
         message: deleteError.message || 'No se pudo eliminar el cliente.',
       });
       throw deleteError;
+    }
+  };
+
+  const handleVerifyClient = async (id) => {
+    setVerifyingId(id);
+    try {
+      await usersApi.confirmEmailByAdmin(id);
+      await refreshClients();
+      if (userIsAdmin) {
+        await refreshUsers();
+      }
+      showToast({ variant: 'success', message: 'Cuenta del cliente verificada correctamente.' });
+    } catch (verifyError) {
+      showToast({
+        variant: 'danger',
+        message: verifyError.message || 'No se pudo verificar la cuenta.',
+      });
+    } finally {
+      setVerifyingId(null);
     }
   };
 
@@ -213,6 +233,9 @@ const ClientsContainer = () => {
                   email={client.email}
                   role={client.role}
                   active={client.active}
+                  emailConfirmed={client.emailConfirmed}
+                  verifying={verifyingId === client.id}
+                  onVerify={handleVerifyClient}
                   onSelect={() => navigate(`/dashboard/clients/${client.id}`)}
                   onEdit={(selectedClient) => {
                     setShowNewClient(false);

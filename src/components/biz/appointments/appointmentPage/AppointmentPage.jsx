@@ -11,7 +11,11 @@ import { formatDate } from '../../../services/utils/format';
 import { ROLES } from '../../../services/consts/roles';
 import { getStatusClass } from '../Appointments.data';
 import NewAppointment from '../newAppointment/NewAppointment';
+import NotFound from '../../../routes/notFound/NotFound';
 import '../appointments.css';
+
+const isValidEntityId = (value) =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(value ?? ''));
 
 const AppointmentPage = () => {
   const { appointmentId } = useParams();
@@ -62,6 +66,10 @@ const AppointmentPage = () => {
     showToast({ variant: 'success', message: 'Turno actualizado correctamente.' });
     setEditing(false);
   };
+
+  if (!isValidEntityId(appointmentId)) {
+    return <NotFound />;
+  }
 
   if (loading) {
     return (
