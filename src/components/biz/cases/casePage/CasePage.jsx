@@ -1,5 +1,5 @@
 import { useContext, useState } from 'react';
-import { Alert, Button, Form, Modal } from 'react-bootstrap';
+import { Alert, Button, Form, Modal, Spinner } from 'react-bootstrap';
 import { Link, useNavigate, useParams } from 'react-router';
 import { AuthenticationContext } from '../../../services/auth/authentication.context';
 import { useDashboardData } from '../../../services/data/dashboardData.context';
@@ -75,6 +75,7 @@ const CasePage = () => {
   const [showCloseConfirm, setShowCloseConfirm] = useState(false);
   const [typedCaseNumber, setTypedCaseNumber] = useState('');
   const [closingCase, setClosingCase] = useState(false);
+  const [removingLawyerId, setRemovingLawyerId] = useState(null);
 
   const legalCase = cases.find((entry) => String(entry.id) === String(caseId));
   const canWrite = user?.role === ROLES.ADMIN || user?.role === ROLES.ABOGADO;
@@ -129,7 +130,10 @@ const CasePage = () => {
   if (loading) {
     return (
       <section className="app-page">
-        <p className="app-page__subtitle">Cargando expediente...</p>
+        <p className="app-page__subtitle d-flex align-items-center gap-2">
+          <Spinner animation="border" size="sm" aria-hidden="true" />
+          Cargando expediente...
+        </p>
       </section>
     );
   }
@@ -256,13 +260,14 @@ const CasePage = () => {
                       type="button"
                       className="app-button app-button--secondary"
                       style={{ padding: '2px 10px', fontSize: '0.8rem' }}
-                      disabled={(legalCase.lawyerIds ?? []).length <= 1}
+                      disabled={(legalCase.lawyerIds ?? []).length <= 1 || removingLawyerId === lid}
                       title={
                         (legalCase.lawyerIds ?? []).length <= 1
                           ? 'No se puede quitar el único abogado responsable del expediente'
                           : 'Quitar abogado'
                       }
                       onClick={async () => {
+                        setRemovingLawyerId(lid);
                         try {
                           await casesApi.removeLawyer(legalCase.id, lid);
                           await refreshCases();
@@ -275,10 +280,16 @@ const CasePage = () => {
                             variant: 'danger',
                             message: err.message || 'No se pudo quitar el abogado.',
                           });
+                        } finally {
+                          setRemovingLawyerId(null);
                         }
                       }}
                     >
-                      Quitar
+                      {removingLawyerId === lid ? (
+                        <Spinner animation="border" size="sm" aria-hidden="true" />
+                      ) : (
+                        'Quitar'
+                      )}
                     </button>
                   )}
                 </li>

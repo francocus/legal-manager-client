@@ -1,5 +1,5 @@
 import { useContext, useState } from 'react';
-import { Alert } from 'react-bootstrap';
+import { Alert, Spinner } from 'react-bootstrap';
 import { Link, useNavigate, useParams } from 'react-router';
 import { AuthenticationContext } from '../../../services/auth/authentication.context';
 import { useDashboardData } from '../../../services/data/dashboardData.context';
@@ -22,6 +22,7 @@ const AppointmentPage = () => {
   const { preferences } = usePreferences();
   const { showToast } = useToast();
   const [editing, setEditing] = useState(false);
+  const [updatingStatus, setUpdatingStatus] = useState(null);
 
   const appointment = appointments.find((entry) => String(entry.id) === String(appointmentId));
   const canManage = user?.role === ROLES.ADMIN || user?.role === ROLES.ABOGADO;
@@ -39,6 +40,7 @@ const AppointmentPage = () => {
       return;
     }
 
+    setUpdatingStatus(status);
     try {
       await appointmentsApi[statusAction](appointment.id);
       await refreshAppointments();
@@ -48,6 +50,8 @@ const AppointmentPage = () => {
         variant: 'danger',
         message: statusError.message || 'No se pudo actualizar el turno.',
       });
+    } finally {
+      setUpdatingStatus(null);
     }
   };
 
@@ -62,7 +66,10 @@ const AppointmentPage = () => {
   if (loading) {
     return (
       <section className="app-page">
-        <p className="app-page__subtitle">Cargando turno...</p>
+        <p className="app-page__subtitle d-flex align-items-center gap-2">
+          <Spinner animation="border" size="sm" aria-hidden="true" />
+          Cargando turno...
+        </p>
       </section>
     );
   }
@@ -162,18 +169,34 @@ const AppointmentPage = () => {
             <button
               type="button"
               className="app-button app-button--primary"
+              disabled={Boolean(updatingStatus)}
               onClick={() => handleStatus('confirmado')}
             >
-              Confirmar turno
+              {updatingStatus === 'confirmado' ? (
+                <>
+                  <Spinner animation="border" size="sm" className="me-2" aria-hidden="true" />
+                  Confirmando...
+                </>
+              ) : (
+                'Confirmar turno'
+              )}
             </button>
           ) : null}
           {status !== 'cancelado' ? (
             <button
               type="button"
               className="app-button app-button--danger"
+              disabled={Boolean(updatingStatus)}
               onClick={() => handleStatus('cancelado')}
             >
-              Cancelar turno
+              {updatingStatus === 'cancelado' ? (
+                <>
+                  <Spinner animation="border" size="sm" className="me-2" aria-hidden="true" />
+                  Cancelando...
+                </>
+              ) : (
+                'Cancelar turno'
+              )}
             </button>
           ) : null}
         </div>

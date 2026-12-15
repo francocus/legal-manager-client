@@ -699,9 +699,9 @@
 
 .appointment-details__status.is-cancelled,
 .appointment-chip__status.is-cancelled {
-  background: rgba(126, 144, 167, 0.18);
-  border-color: rgba(126, 144, 167, 0.4);
-  color: #e2e8f0;
+  background: rgba(217, 93, 93, 0.18);
+  border-color: rgba(217, 93, 93, 0.42);
+  color: #ffe0e0;
 }
 
 .appointment-details__grid {
@@ -1436,7 +1436,7 @@
 }
 
 .appointment-card:has(.appointment-details__status.is-finished) {
-  border-left-color: rgba(126, 144, 167, 0.85);
+  border-left-color: rgba(96, 165, 250, 0.85);
 }
 
 .appointment-card:hover {
@@ -2318,15 +2318,15 @@
 }
 
 [data-bs-theme='light'] .appointment-details__status.is-cancelled {
-  background: rgba(126, 144, 167, 0.18);
-  border-color: rgba(126, 144, 167, 0.45);
-  color: #334155;
+  background: rgba(217, 93, 93, 0.15);
+  border-color: rgba(217, 93, 93, 0.42);
+  color: #991b1b;
 }
 
 [data-bs-theme='light'] .appointment-details__status.is-finished {
-  background: rgba(217, 93, 93, 0.14);
-  border-color: rgba(217, 93, 93, 0.45);
-  color: #8a1f1f;
+  background: rgba(59, 130, 246, 0.14);
+  border-color: rgba(59, 130, 246, 0.35);
+  color: #1e40af;
 }
 
 .appointment-admin-action--confirm {
@@ -2690,19 +2690,19 @@
 }
 
 .appointment-ticket.is-cancelled .appointment-ticket__stub {
-  background: linear-gradient(180deg, rgba(140, 158, 180, 0.12) 0%, rgba(140, 158, 180, 0.02) 100%);
-  border-left: 4px solid rgba(140, 158, 180, 0.85);
+  background: linear-gradient(180deg, rgba(217, 93, 93, 0.14) 0%, rgba(217, 93, 93, 0.02) 100%);
+  border-left: 4px solid rgba(217, 93, 93, 0.85);
 }
 .appointment-ticket.is-cancelled .appointment-ticket__month {
-  color: #cbd5e1;
+  color: #fecaca;
 }
 
 .appointment-ticket.is-finished .appointment-ticket__stub {
-  background: linear-gradient(180deg, rgba(217, 93, 93, 0.12) 0%, rgba(217, 93, 93, 0.02) 100%);
-  border-left: 4px solid rgba(217, 93, 93, 0.85);
+  background: linear-gradient(180deg, rgba(59, 130, 246, 0.14) 0%, rgba(59, 130, 246, 0.02) 100%);
+  border-left: 4px solid rgba(96, 165, 250, 0.85);
 }
 .appointment-ticket.is-finished .appointment-ticket__month {
-  color: #fecaca;
+  color: #bfdbfe;
 }
 
 /* Light theme: the stub tints stay soft, so the month needs a dark readable
@@ -2714,10 +2714,10 @@
   color: #166534;
 }
 [data-bs-theme='light'] .appointment-ticket.is-cancelled .appointment-ticket__month {
-  color: #475569;
+  color: #b91c1c;
 }
 [data-bs-theme='light'] .appointment-ticket.is-finished .appointment-ticket__month {
-  color: #b91c1c;
+  color: #1e40af;
 }
 
 /* 2. Physical Perforated Ticket Divider with Circular Cutout Notches */

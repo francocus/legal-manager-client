@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, Button, Form, Modal } from 'react-bootstrap';
+import { Alert, Button, Form, Modal, Spinner } from 'react-bootstrap';
 import {
   addDays,
   addHour,
@@ -66,6 +66,7 @@ const NewAppointment = ({
   const [isEdit] = useState(() => Boolean(appointment));
   const [form, setForm] = useState(() => buildInitialForm(appointment, user));
   const [slots, setSlots] = useState([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [calendarMonth, setCalendarMonth] = useState(() => {
@@ -74,18 +75,28 @@ const NewAppointment = ({
   });
 
   useEffect(() => {
+    let active = true;
     const loadSlots = async () => {
       setSlots([]);
-      if (isEdit || !form.lawyerId || !form.date) return;
+      if (isEdit || !form.lawyerId || !form.date) {
+        setLoadingSlots(false);
+        return;
+      }
+      setLoadingSlots(true);
       try {
         const availableSlots = await appointmentsApi.getAvailability(form.lawyerId, form.date);
-        setSlots(availableSlots);
+        if (active) setSlots(availableSlots);
       } catch (_error) {
-        setSlots([]);
+        if (active) setSlots([]);
+      } finally {
+        if (active) setLoadingSlots(false);
       }
     };
 
     loadSlots();
+    return () => {
+      active = false;
+    };
   }, [form.date, form.lawyerId, isEdit]);
 
   const monthStart = calendarMonth;
@@ -384,9 +395,9 @@ const NewAppointment = ({
                   {monthDays.map((date) => {
                     const dateKey = getDateKey(date);
                     const dayOfWeek = date.getDay();
-                    const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+                    const isSunday = dayOfWeek === 0;
                     const isLawyerAvailable = form.lawyerId ? workingDays.has(dayOfWeek) : false;
-                    const isDisabled = dateKey < todayKey || isWeekend || !isLawyerAvailable;
+                    const isDisabled = dateKey < todayKey || isSunday || !isLawyerAvailable;
                     const isOutOfMonth = date.getMonth() !== monthStart.getMonth();
                     return (
                       <button
@@ -412,7 +423,12 @@ const NewAppointment = ({
                 ) : (
                   <span>Selecciona una fecha</span>
                 )}
-                {slots.length ? (
+                {loadingSlots ? (
+                  <p className="d-flex align-items-center gap-2">
+                    <Spinner animation="border" size="sm" aria-hidden="true" />
+                    Cargando horarios...
+                  </p>
+                ) : slots.length ? (
                   slots.map((slot) => (
                     <label key={slot} className={form.time === slot ? 'is-selected' : ''}>
                       <span>{slot}</span>

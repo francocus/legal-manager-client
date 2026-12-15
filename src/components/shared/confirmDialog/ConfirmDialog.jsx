@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Modal } from 'react-bootstrap';
+import { Button, Modal, Spinner } from 'react-bootstrap';
 
 const ConfirmDialog = ({
   show,
@@ -59,7 +59,14 @@ const ConfirmDialog = ({
           onClick={handleConfirm}
           disabled={working}
         >
-          {working ? 'Procesando...' : confirmLabel}
+          {working ? (
+            <>
+              <Spinner animation="border" size="sm" className="me-2" aria-hidden="true" />
+              Procesando...
+            </>
+          ) : (
+            confirmLabel
+          )}
         </Button>
       </Modal.Footer>
     </Modal>

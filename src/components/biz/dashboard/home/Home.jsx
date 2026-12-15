@@ -1,5 +1,6 @@
 import { useContext, useMemo } from 'react';
 import { Link } from 'react-router';
+import { Spinner } from 'react-bootstrap';
 import { FolderOpen } from 'lucide-react';
 import { AuthenticationContext } from '../../../services/auth/authentication.context';
 import { useDashboardData } from '../../../services/data/dashboardData.context';
@@ -74,7 +75,10 @@ const Home = () => {
       </header>
 
       {loading ? (
-        <p className="app-page__subtitle">Cargando...</p>
+        <p className="app-page__subtitle d-flex align-items-center gap-2">
+          <Spinner animation="border" size="sm" aria-hidden="true" />
+          Cargando...
+        </p>
       ) : (
         <>
           {/* One compact notice for any role with an incomplete profile. */}

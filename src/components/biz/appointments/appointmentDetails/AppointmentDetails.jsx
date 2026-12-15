@@ -1,9 +1,18 @@
 import { Link } from 'react-router';
+import { Spinner } from 'react-bootstrap';
 import { Clock, UserRound, Briefcase, FileText } from 'lucide-react';
 import { getStatusClass, parseAppointmentDateParts } from '../Appointments.data';
 import { isAdmin, isLawyer } from '../../../services/consts/roles';
 
-const AppointmentDetails = ({ appointment, user, onStatus, onCancel, onEdit, onDelete }) => {
+const AppointmentDetails = ({
+  appointment,
+  user,
+  confirming = false,
+  onStatus,
+  onCancel,
+  onEdit,
+  onDelete,
+}) => {
   const status = appointment.status?.toLowerCase() ?? '';
   const isClient = user?.role === 'cliente';
   const userIsLawyer = isLawyer(user?.role);
@@ -97,15 +106,20 @@ const AppointmentDetails = ({ appointment, user, onStatus, onCancel, onEdit, onD
                 className="appointment-admin-action appointment-admin-action--confirm"
                 title="Confirmar turno"
                 aria-label="Confirmar turno"
+                disabled={confirming}
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
                   onStatus?.(appointment, 'confirmado');
                 }}
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor">
-                  <path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z" />
-                </svg>
+                {confirming ? (
+                  <Spinner animation="border" size="sm" aria-hidden="true" />
+                ) : (
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor">
+                    <path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z" />
+                  </svg>
+                )}
               </button>
             ) : null}
 

@@ -51,9 +51,9 @@ export const getStatusClass = (status) => {
 export const getAppointmentAccent = (appointment) => {
   const normalizedStatus = normalizeText(appointment.status);
   // Status palette: confirmado = green (is-primary), solicitado = amber (is-warning),
-  // cancelado = grey (is-muted), realizado = blue (is-info).
+  // cancelado = red (is-danger), realizado = blue (is-info).
   if (normalizedStatus === 'solicitado' || normalizedStatus === 'pendiente') return 'is-warning';
-  if (normalizedStatus === 'cancelado') return 'is-muted';
+  if (normalizedStatus === 'cancelado') return 'is-danger';
   if (
     normalizedStatus === 'realizado' ||
     normalizedStatus === 'finalizado' ||

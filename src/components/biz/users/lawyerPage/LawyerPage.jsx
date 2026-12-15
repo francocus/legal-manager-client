@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Alert, Button } from 'react-bootstrap';
+import { Alert, Button, Spinner } from 'react-bootstrap';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Award, Briefcase, CalendarClock, FileText, Mail, Phone, UserRound } from 'lucide-react';
 import { useDashboardData } from '../../../services/data/dashboardData.context';
@@ -71,7 +71,10 @@ const LawyerPage = () => {
   if (loading) {
     return (
       <section className="app-page">
-        <p className="app-page__subtitle">Cargando abogado...</p>
+        <p className="app-page__subtitle d-flex align-items-center gap-2">
+          <Spinner animation="border" size="sm" aria-hidden="true" />
+          Cargando abogado...
+        </p>
       </section>
     );
   }

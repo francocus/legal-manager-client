@@ -23,7 +23,7 @@ const EMPTY_SECTION = (
 // restore.
 const ExpedientesPapelera = () => {
   const navigate = useNavigate();
-  const { trash, loading, error, restore } = useTrash();
+  const { trash, loading, error, restore, restoringKey } = useTrash();
 
   return (
     <section className="cases-panel">
@@ -91,7 +91,10 @@ const ExpedientesPapelera = () => {
                             </div>
                           </td>
                           <td className="case-admin-cell case-admin-cell--actions">
-                            <TrashActions onRestore={() => restore('case', entry.id)} />
+                            <TrashActions
+                              onRestore={() => restore('case', entry.id)}
+                              restoring={restoringKey === `case:${entry.id}`}
+                            />
                           </td>
                         </tr>
                       );
@@ -141,7 +144,10 @@ const ExpedientesPapelera = () => {
                             <span className="trash-meta">{getDaysMeta(entry.deactivatedAt)}</span>
                           </td>
                           <td className="case-admin-cell case-admin-cell--actions">
-                            <TrashActions onRestore={() => restore('document', document.id)} />
+                            <TrashActions
+                              onRestore={() => restore('document', document.id)}
+                              restoring={restoringKey === `document:${document.id}`}
+                            />
                           </td>
                         </tr>
                       );

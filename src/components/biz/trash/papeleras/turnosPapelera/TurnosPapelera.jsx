@@ -16,7 +16,7 @@ import '../../trash.css';
 // the rows they may restore.
 const TurnosPapelera = () => {
   const navigate = useNavigate();
-  const { trash, loading, error, restore } = useTrash();
+  const { trash, loading, error, restore, restoringKey } = useTrash();
   const appointments = trash.appointments;
 
   return (
@@ -87,7 +87,10 @@ const TurnosPapelera = () => {
                       <span className="trash-meta">{getDaysMeta(entry.deactivatedAt)}</span>
                     </td>
                     <td className="appointment-admin-cell appointment-admin-cell--actions">
-                      <TrashActions onRestore={() => restore('appointment', appointment.id)} />
+                      <TrashActions
+                        onRestore={() => restore('appointment', appointment.id)}
+                        restoring={restoringKey === `appointment:${appointment.id}`}
+                      />
                     </td>
                   </tr>
                 );

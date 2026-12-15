@@ -13,7 +13,7 @@ import '../../trash.css';
 // chrome while listing every trashed user with its role chip.
 const UsuariosPapelera = () => {
   const navigate = useNavigate();
-  const { trash, loading, error, restore } = useTrash();
+  const { trash, loading, error, restore, restoringKey } = useTrash();
   const users = trash.users;
 
   return (
@@ -78,7 +78,10 @@ const UsuariosPapelera = () => {
                     <span className="trash-meta">{getDaysMeta(entry.deactivatedAt)}</span>
                   </td>
                   <td className="user-cell user-cell--actions">
-                    <TrashActions onRestore={() => restore('user', entry.user.id)} />
+                    <TrashActions
+                      onRestore={() => restore('user', entry.user.id)}
+                      restoring={restoringKey === `user:${entry.user.id}`}
+                    />
                   </td>
                 </tr>
               ))}

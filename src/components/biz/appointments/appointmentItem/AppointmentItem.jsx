@@ -1,6 +1,15 @@
+import { Spinner } from 'react-bootstrap';
 import { getStatusClass } from '../Appointments.data';
 
-const AppointmentItem = ({ appointment, onStatus, onCancel, onEdit, onDelete, onSelect }) => {
+const AppointmentItem = ({
+  appointment,
+  confirming = false,
+  onStatus,
+  onCancel,
+  onEdit,
+  onDelete,
+  onSelect,
+}) => {
   const status = appointment.status?.toLowerCase() ?? '';
 
   return (
@@ -31,14 +40,19 @@ const AppointmentItem = ({ appointment, onStatus, onCancel, onEdit, onDelete, on
               className="appointment-admin-action appointment-admin-action--confirm"
               title="Confirmar turno"
               aria-label="Confirmar turno"
+              disabled={confirming}
               onClick={(event) => {
                 event.stopPropagation();
                 onStatus?.(appointment, 'confirmado');
               }}
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor">
-                <path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z" />
-              </svg>
+              {confirming ? (
+                <Spinner animation="border" size="sm" aria-hidden="true" />
+              ) : (
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor">
+                  <path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z" />
+                </svg>
+              )}
             </button>
           )}
           {status !== 'cancelado' && status !== 'realizado' && (

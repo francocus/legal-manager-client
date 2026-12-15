@@ -22,6 +22,7 @@ export const useTrash = () => {
   const [trash, setTrash] = useState(EMPTY_TRASH);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [restoringKey, setRestoringKey] = useState(null);
 
   const fetchTrash = useCallback(async () => {
     try {
@@ -66,6 +67,7 @@ export const useTrash = () => {
       if (!restoreByKind || id == null || id === '') {
         return;
       }
+      setRestoringKey(`${kind}:${id}`);
       try {
         await restoreByKind(id);
         showToast({ variant: 'success', message: 'Restaurado correctamente.' });
@@ -78,10 +80,12 @@ export const useTrash = () => {
           variant: 'danger',
           message: restoreError.message || 'No se pudo restaurar el registro.',
         });
+      } finally {
+        setRestoringKey(null);
       }
     },
     [reload, refreshAll, showToast],
   );
 
-  return { trash, loading, error, reload, restore };
+  return { trash, loading, error, reload, restore, restoringKey };
 };
