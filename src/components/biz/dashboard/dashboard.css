@@ -76,6 +76,7 @@
   position: sticky;
   top: 0;
   z-index: 30;
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -302,7 +303,8 @@
 
 .dashboard-calendar__board .appointments-month-view__grid {
   height: 100%;
-  overflow: visible;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .dashboard-calendar__board .appointments-week-view {
@@ -1023,7 +1025,8 @@ html:has(.dashboard-calendar) {
     min-height: 0 !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 14px !important;
+    gap: 16px !important;
+    margin-top: 22px !important;
     padding-bottom: 0 !important;
     overflow: hidden !important;
   }
