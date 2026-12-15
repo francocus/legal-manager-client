@@ -210,6 +210,11 @@ const UsersContainer = () => {
                   role={userEntry.role}
                   active={userEntry.active}
                   isCurrentUser={userEntry.id === currentUser?.id}
+                  onSelect={
+                    userEntry.role === ROLES.ABOGADO
+                      ? () => navigate(`/dashboard/users/${userEntry.id}`)
+                      : undefined
+                  }
                   onEdit={(selectedUser) => {
                     setShowNewUser(false);
                     setUserToDelete(null);

@@ -186,10 +186,9 @@ legal-manager-client/
    > **Cuentas de Prueba Pre-configuradas (Seed TIF):**  
    > La base se inicializa automáticamente con usuarios de los tres roles para demostrar todos los flujos:
    > - **Administrador:** `admin@legalmanager.local` / `Admin123!`
-   > - **Abogado principal (Mateo Quiroga):** `abogado@legalmanager.local` / `Abogado123!`
-   > - **Otros abogados:** `sofia.martinez@legalmanager.local` y `martin.lopez@legalmanager.local` (`Abogado123!`)
-   > - **Cliente principal (Agustín Angelini):** `cliente@legalmanager.local` / `Cliente123!`
-   > - **Otros clientes:** `valentina.rossi@legalmanager.local` (completo) y `lucas.fernandez@legalmanager.local` (perfil incompleto) (`Cliente123!`)
+   > - **Abogado (Mateo Quiroga):** `abogado@legalmanager.local` / `Abogado123!`
+   > - **Cliente principal (Nicolás Pereyra):** `cliente@legalmanager.local` / `Cliente123!`
+   > - **Otros clientes:** `valentina.rossi@legalmanager.local` (vinculada), `lucas.fernandez@legalmanager.local` (perfil incompleto) y `camila.sosa@legalmanager.local` (sin vínculo con el abogado) (`Cliente123!`)
 
 5. **Linting y Compilación para Producción:**
    ```bash

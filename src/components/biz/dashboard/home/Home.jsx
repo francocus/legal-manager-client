@@ -35,7 +35,7 @@ const Home = () => {
   }, [appointments]);
 
   const pendingAppointments = appointments.filter(
-    (appointment) => appointment.status.toLowerCase() === 'pendiente',
+    (appointment) => appointment.status.toLowerCase() === 'solicitado',
   ).length;
 
   const activeCases = cases.filter(
@@ -95,11 +95,11 @@ const Home = () => {
               <strong>{upcomingAppointments.length}</strong>
             </div>
             <div className="app-panel home-stat">
-              <span>Turnos pendientes</span>
+              <span>Turnos solicitados</span>
               <strong>{pendingAppointments}</strong>
             </div>
             <div className="app-panel home-stat">
-              <span>Expedientes activos</span>
+              <span>Expedientes en curso</span>
               <strong>{activeCases}</strong>
             </div>
             {isStaff ? (

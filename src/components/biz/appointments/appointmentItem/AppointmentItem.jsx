@@ -25,7 +25,7 @@ const AppointmentItem = ({ appointment, onStatus, onCancel, onEdit, onDelete, on
       </td>
       <td className="appointment-admin-cell appointment-admin-cell--actions">
         <div className="appointment-admin-actions">
-          {status === 'pendiente' && (
+          {status === 'solicitado' && (
             <button
               type="button"
               className="appointment-admin-action appointment-admin-action--confirm"
@@ -41,7 +41,7 @@ const AppointmentItem = ({ appointment, onStatus, onCancel, onEdit, onDelete, on
               </svg>
             </button>
           )}
-          {status !== 'cancelado' && status !== 'finalizado' && (
+          {status !== 'cancelado' && status !== 'realizado' && (
             <button
               type="button"
               className="appointment-admin-action appointment-admin-action--cancel"
@@ -57,7 +57,7 @@ const AppointmentItem = ({ appointment, onStatus, onCancel, onEdit, onDelete, on
               </svg>
             </button>
           )}
-          {status !== 'finalizado' && (
+          {status !== 'realizado' && (
             <button
               type="button"
               className="appointment-admin-action appointment-admin-action--edit"

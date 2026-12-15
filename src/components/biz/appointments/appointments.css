@@ -692,9 +692,9 @@
 
 .appointment-details__status.is-finished,
 .appointment-chip__status.is-finished {
-  background: rgba(217, 93, 93, 0.18);
-  border-color: rgba(217, 93, 93, 0.42);
-  color: #ffe0e0;
+  background: rgba(96, 165, 250, 0.18);
+  border-color: rgba(96, 165, 250, 0.42);
+  color: #dbeafe;
 }
 
 .appointment-details__status.is-cancelled,
@@ -809,10 +809,15 @@
   cursor: pointer;
 }
 
-.appointment-request-modal__calendar button:hover,
+.appointment-request-modal__calendar button:hover:not(:disabled),
 .appointment-request-modal__calendar button.is-selected {
   background: rgba(255, 255, 255, 0.08);
   color: #ffffff;
+}
+
+.appointment-request-modal__calendar button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
 }
 
 .appointment-request-modal__calendar button.has-appointments {
@@ -1073,6 +1078,11 @@
   background: rgba(127, 29, 29, 0.34);
 }
 
+.appointment-chip.is-info {
+  border-color: rgba(96, 165, 250, 0.6);
+  background: rgba(30, 58, 138, 0.32);
+}
+
 .appointment-chip.is-muted {
   border-color: rgba(148, 163, 184, 0.58);
   background: rgba(51, 65, 85, 0.34);
@@ -1120,6 +1130,10 @@
 
 .appointment-chip__client.is-danger {
   color: #fecaca;
+}
+
+.appointment-chip__client.is-info {
+  color: #dbeafe;
 }
 
 .appointment-chip__client.is-muted {
@@ -1361,6 +1375,11 @@
 .appointments-month-event.is-danger {
   background: rgba(182, 59, 59, 0.18);
   border-color: #b63b3b;
+}
+
+.appointments-month-event.is-info {
+  background: rgba(59, 130, 246, 0.18);
+  border-color: #3b82f6;
 }
 
 .appointments-month-event.is-muted {
@@ -2208,9 +2227,9 @@
 
 [data-bs-theme='light'] .appointment-details__status.is-finished,
 [data-bs-theme='light'] .appointment-chip__status.is-finished {
-  background: rgba(126, 144, 167, 0.15);
-  border-color: rgba(126, 144, 167, 0.3);
-  color: #2c3744;
+  background: rgba(59, 130, 246, 0.14);
+  border-color: rgba(59, 130, 246, 0.32);
+  color: #1e40af;
 }
 
 [data-bs-theme='light'] .appointment-details__status.is-cancelled,

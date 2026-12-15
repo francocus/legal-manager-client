@@ -11,7 +11,7 @@ const AppointmentDetails = ({ appointment, user, onStatus, onCancel, onEdit, onD
 
   // Can delete if admin OR if lawyer assigned to this appointment
   const canDelete = userIsAdmin || (userIsLawyer && appointment.lawyerId === user.id);
-  const showActions = (userIsLawyer || userIsAdmin) && status !== 'finalizado';
+  const showActions = (userIsLawyer || userIsAdmin) && status !== 'realizado';
 
   const dateParts = parseAppointmentDateParts(appointment.date);
   const titleText = appointment.reason || appointment.title || 'Consulta jurídica';
@@ -91,7 +91,7 @@ const AppointmentDetails = ({ appointment, user, onStatus, onCancel, onEdit, onD
         {/* Bottom Actions Bar */}
         {showActions || canDelete ? (
           <div className="appointment-ticket__actions-bar">
-            {showActions && status === 'pendiente' ? (
+            {showActions && status === 'solicitado' ? (
               <button
                 type="button"
                 className="appointment-admin-action appointment-admin-action--confirm"

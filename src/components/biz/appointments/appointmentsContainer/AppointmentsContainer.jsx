@@ -19,9 +19,9 @@ import '../../trash/trash.css';
 
 const STATUS_OPTIONS = [
   { value: 'all', label: 'Todos los estados' },
-  { value: 'pendiente', label: 'Pendiente' },
+  { value: 'solicitado', label: 'Solicitado' },
   { value: 'confirmado', label: 'Confirmado' },
-  { value: 'finalizado', label: 'Finalizado' },
+  { value: 'realizado', label: 'Realizado' },
   { value: 'cancelado', label: 'Cancelado' },
 ];
 

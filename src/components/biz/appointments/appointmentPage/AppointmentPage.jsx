@@ -104,7 +104,7 @@ const AppointmentPage = () => {
           >
             Volver
           </button>
-          {canManage && status !== 'finalizado' ? (
+          {canManage && status !== 'realizado' ? (
             <button
               type="button"
               className="app-button app-button--primary"
@@ -156,9 +156,9 @@ const AppointmentPage = () => {
         </div>
       ) : null}
 
-      {canManage && status !== 'finalizado' ? (
+      {canManage && status !== 'realizado' ? (
         <div className="app-panel app-panel--actions">
-          {status === 'pendiente' ? (
+          {status === 'solicitado' ? (
             <button
               type="button"
               className="app-button app-button--primary"
