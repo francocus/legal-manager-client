@@ -995,3 +995,86 @@ html:has(.dashboard-calendar) {
   background: #15304f;
   color: #ffffff;
 }
+
+@media (min-width: 769px) {
+  html:has(.appointments-table-wrap, .cases-table-wrap, .users-table-wrap),
+  body:has(.appointments-table-wrap, .cases-table-wrap, .users-table-wrap) {
+    overflow: hidden !important;
+  }
+
+  .dashboard-shell:has(.appointments-table-wrap, .cases-table-wrap, .users-table-wrap) {
+    height: 100dvh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .dashboard-shell:has(.appointments-table-wrap, .cases-table-wrap, .users-table-wrap) .dashboard-card {
+    height: 100dvh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    padding-bottom: 16px !important;
+  }
+
+  .dashboard-shell:has(.appointments-table-wrap, .cases-table-wrap, .users-table-wrap) .appointments-panel,
+  .dashboard-shell:has(.appointments-table-wrap, .cases-table-wrap, .users-table-wrap) .cases-panel,
+  .dashboard-shell:has(.appointments-table-wrap, .cases-table-wrap, .users-table-wrap) .users-panel,
+  .dashboard-shell:has(.appointments-table-wrap, .cases-table-wrap, .users-table-wrap) .clients-panel {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    padding-bottom: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .appointments-table-wrap,
+  .cases-table-wrap,
+  .users-table-wrap {
+    flex: 0 1 auto !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+
+  .appointments-table,
+  .cases-table,
+  .users-table {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .appointments-table thead,
+  .cases-table thead,
+  .users-table thead {
+    flex: 0 0 auto !important;
+  }
+
+  .appointments-table tbody,
+  .cases-table tbody,
+  .users-table tbody {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+  }
+
+  .appointments-table th,
+  .cases-table th,
+  .users-table th {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .appointments-table td,
+  .cases-table td,
+  .users-table td {
+    padding-top: 11px;
+    padding-bottom: 11px;
+  }
+}
