@@ -1,24 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 
 export const useIsMobile = (breakpoint = 768) => {
-  const [isMobile, setIsMobile] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return window.matchMedia(`(max-width: ${breakpoint}px)`).matches;
-  });
+  const query = `(max-width: ${breakpoint}px)`;
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
-    const mediaQuery = window.matchMedia(`(max-width: ${breakpoint}px)`);
-    const handleChange = (event) => setIsMobile(event.matches);
-
-    setIsMobile(mediaQuery.matches);
-    if (mediaQuery.addEventListener) {
-      mediaQuery.addEventListener('change', handleChange);
-      return () => mediaQuery.removeEventListener('change', handleChange);
-    }
-    mediaQuery.addListener(handleChange);
-    return () => mediaQuery.removeListener(handleChange);
-  }, [breakpoint]);
-
-  return isMobile;
+  return useSyncExternalStore(
+    (onStoreChange) => {
+      if (typeof window === 'undefined') return () => {};
+      const mediaQuery = window.matchMedia(query);
+      if (mediaQuery.addEventListener) {
+        mediaQuery.addEventListener('change', onStoreChange);
+        return () => mediaQuery.removeEventListener('change', onStoreChange);
+      }
+      mediaQuery.addListener(onStoreChange);
+      return () => mediaQuery.removeListener(onStoreChange);
+    },
+    () => (typeof window === 'undefined' ? false : window.matchMedia(query).matches),
+    () => false,
+  );
 };

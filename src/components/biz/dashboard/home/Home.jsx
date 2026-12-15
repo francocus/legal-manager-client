@@ -1,5 +1,6 @@
 import { useContext, useMemo } from 'react';
 import { Link } from 'react-router';
+import { Spinner } from 'react-bootstrap';
 import { FolderOpen } from 'lucide-react';
 import { AuthenticationContext } from '../../../services/auth/authentication.context';
 import { useDashboardData } from '../../../services/data/dashboardData.context';
@@ -35,7 +36,7 @@ const Home = () => {
   }, [appointments]);
 
   const pendingAppointments = appointments.filter(
-    (appointment) => appointment.status.toLowerCase() === 'pendiente',
+    (appointment) => appointment.status.toLowerCase() === 'solicitado',
   ).length;
 
   const activeCases = cases.filter(
@@ -98,7 +99,10 @@ const Home = () => {
       </header>
 
       {loading ? (
-        <p className="app-page__subtitle">Cargando...</p>
+        <p className="app-page__subtitle d-flex align-items-center gap-2">
+          <Spinner animation="border" size="sm" aria-hidden="true" />
+          Cargando...
+        </p>
       ) : (
         <>
           {/* One compact notice for any role with an incomplete profile. */}
@@ -119,11 +123,11 @@ const Home = () => {
               <strong>{upcomingAppointments.length}</strong>
             </div>
             <div className="app-panel home-stat">
-              <span>Turnos pendientes</span>
+              <span>Turnos solicitados</span>
               <strong>{pendingAppointments}</strong>
             </div>
             <div className="app-panel home-stat">
-              <span>Expedientes activos</span>
+              <span>Expedientes en curso</span>
               <strong>{activeCases}</strong>
             </div>
             {isStaff ? (

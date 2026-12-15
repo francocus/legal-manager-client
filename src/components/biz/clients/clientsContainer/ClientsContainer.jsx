@@ -15,6 +15,7 @@ import UserItem from '../../users/userItem/UserItem';
 import UsersSearch from '../../users/usersSearch/UsersSearch';
 import { ROLES, isAdmin } from '../../../services/consts/roles';
 import '../../users/users.css';
+import '../../cases/cases.css';
 import '../clients.css';
 import '../../trash/trash.css';
 
@@ -26,6 +27,8 @@ const ClientsContainer = () => {
   const { showToast } = useToast();
 
   const [searchClient, setSearchClient] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [verifyingId, setVerifyingId] = useState(null);
   const [showNewClient, setShowNewClient] = useState(false);
   const [clientToEdit, setClientToEdit] = useState(null);
   const [clientToDelete, setClientToDelete] = useState(null);
@@ -92,34 +95,62 @@ const ClientsContainer = () => {
     }
   };
 
+  const handleVerifyClient = async (id) => {
+    setVerifyingId(id);
+    try {
+      await usersApi.confirmEmailByAdmin(id);
+      await refreshClients();
+      if (userIsAdmin) {
+        await refreshUsers();
+      }
+      showToast({ variant: 'success', message: 'Cuenta del cliente verificada correctamente.' });
+    } catch (verifyError) {
+      showToast({
+        variant: 'danger',
+        message: verifyError.message || 'No se pudo verificar la cuenta.',
+      });
+    } finally {
+      setVerifyingId(null);
+    }
+  };
+
   const lowerSearch = searchClient.toLowerCase();
   const filteredClients = clients.filter((client) => {
     if (lawyerClientIds && !lawyerClientIds.has(client.id)) {
       return false;
     }
+    if (userIsAdmin && statusFilter === 'verified' && !client.emailConfirmed) {
+      return false;
+    }
+    if (userIsAdmin && statusFilter === 'unverified' && client.emailConfirmed) {
+      return false;
+    }
     return (
       (client.name && client.name.toLowerCase().includes(lowerSearch)) ||
       (client.email && client.email.toLowerCase().includes(lowerSearch)) ||
-      (client.dni && String(client.dni).toLowerCase().includes(lowerSearch))
+      (client.dni && String(client.dni).toLowerCase().includes(lowerSearch)) ||
+      (client.phone && String(client.phone).toLowerCase().includes(lowerSearch))
     );
   });
 
+  const hasActiveFilters = Boolean(searchClient.trim()) || (userIsAdmin && statusFilter !== 'all');
+
   return (
-    <section className="clients-panel">
+    <section className={`clients-panel${userIsAdmin ? ' clients-panel--admin' : ''}`}>
       <header className="clients-header">
         <div className="clients-header__copy">
           <p>{userIsAdmin ? 'Gestión de clientes' : 'Mis clientes'}</p>
-          <h2>{userIsAdmin ? 'Gestión de clientes' : 'Mis clientes'}</h2>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+            <h2>{userIsAdmin ? 'Gestión de clientes' : 'Mis clientes'}</h2>
+            {!loading && (
+              <span className="cases-count-pill">
+                {filteredClients.length} {filteredClients.length === 1 ? 'cliente' : 'clientes'}
+              </span>
+            )}
+          </div>
         </div>
 
         <div className="clients-header__controls">
-          <div className="users-search-wrap">
-            <UsersSearch
-              onSearch={setSearchClient}
-              placeholder="Buscar cliente..."
-              ariaLabel="Buscar cliente"
-            />
-          </div>
           {userIsAdmin ? (
             <button
               type="button"
@@ -146,6 +177,46 @@ const ClientsContainer = () => {
           ) : null}
         </div>
       </header>
+
+      <div className="cases-filter-bar">
+        <div className="cases-filter-bar__search">
+          <UsersSearch
+            value={searchClient}
+            onSearch={setSearchClient}
+            placeholder="Buscar por nombre, DNI, correo o teléfono..."
+            ariaLabel="Buscar cliente"
+          />
+        </div>
+        {(userIsAdmin || hasActiveFilters) && (
+          <div className="cases-filter-bar__selects">
+            {userIsAdmin && (
+              <select
+                className="users-filter"
+                value={statusFilter}
+                onChange={(event) => setStatusFilter(event.target.value)}
+                aria-label="Filtrar por verificación"
+              >
+                <option value="all">Todos los estados</option>
+                <option value="verified">Activos</option>
+                <option value="unverified">Sin verificar</option>
+              </select>
+            )}
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                className="app-button app-button--secondary cases-filter-bar__clear"
+                onClick={() => {
+                  setSearchClient('');
+                  setStatusFilter('all');
+                }}
+              >
+                Limpiar
+              </button>
+            )}
+          </div>
+        )}
+      </div>
 
       {error ? <Alert variant="danger">{error}</Alert> : null}
 
@@ -213,6 +284,9 @@ const ClientsContainer = () => {
                   email={client.email}
                   role={client.role}
                   active={client.active}
+                  emailConfirmed={client.emailConfirmed}
+                  verifying={verifyingId === client.id}
+                  onVerify={handleVerifyClient}
                   onSelect={() => navigate(`/dashboard/clients/${client.id}`)}
                   onEdit={(selectedClient) => {
                     setShowNewClient(false);

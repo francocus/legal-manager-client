@@ -155,29 +155,31 @@ const CasePage = () => {
     [appointments, caseId],
   );
 
+  const timelineJson = legalCase?.timelineJson;
   const parsedTimeline = useMemo(() => {
-    if (!legalCase?.timelineJson) return [];
+    if (!timelineJson) return [];
     try {
-      const list = JSON.parse(legalCase.timelineJson);
+      const list = JSON.parse(timelineJson);
       return Array.isArray(list) ? list : [];
     } catch {
       return [];
     }
-  }, [legalCase?.timelineJson]);
+  }, [timelineJson]);
 
   const visibleTimeline =
     user?.role === ROLES.CLIENTE
       ? parsedTimeline.filter((item) => item.clientVisible !== false)
       : parsedTimeline;
 
+  const checklistJson = legalCase?.checklistJson;
   const parsedChecklist = useMemo(() => {
-    if (!legalCase?.checklistJson) return null;
+    if (!checklistJson) return null;
     try {
-      return JSON.parse(legalCase.checklistJson);
+      return JSON.parse(checklistJson);
     } catch {
       return null;
     }
-  }, [legalCase?.checklistJson]);
+  }, [checklistJson]);
 
   const checklistTotal = parsedChecklist?.items?.length ?? 0;
   const checklistDone = (parsedChecklist?.items ?? []).filter((i) => i.checked).length;
@@ -687,9 +689,9 @@ const CasePage = () => {
                 minHeight: 46,
                 paddingLeft: 14,
                 borderColor:
-                  legalCase.status === 'activo'
+                  legalCase.status === 'entramite'
                     ? 'rgba(90, 173, 132, 0.55)'
-                    : 'rgba(235, 177, 85, 0.55)',
+                    : 'rgba(96, 165, 250, 0.55)',
               }}
             >
               {CASE_STATUS_OPTIONS.map((opt) => (

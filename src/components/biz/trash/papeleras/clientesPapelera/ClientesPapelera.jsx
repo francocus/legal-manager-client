@@ -15,7 +15,7 @@ import '../../trash.css';
 // whose role resolves to 'cliente'.
 const ClientesPapelera = () => {
   const navigate = useNavigate();
-  const { trash, loading, error, restore } = useTrash();
+  const { trash, loading, error, restore, restoringKey } = useTrash();
   const clients = trash.users.filter((entry) => entry.user?.role === ROLES.CLIENTE);
 
   return (
@@ -72,7 +72,10 @@ const ClientesPapelera = () => {
                     <span className="trash-meta">{getDaysMeta(entry.deactivatedAt)}</span>
                   </td>
                   <td className="user-cell user-cell--actions">
-                    <TrashActions onRestore={() => restore('user', entry.user.id)} />
+                    <TrashActions
+                      onRestore={() => restore('user', entry.user.id)}
+                      restoring={restoringKey === `user:${entry.user.id}`}
+                    />
                   </td>
                 </tr>
               ))}

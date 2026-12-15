@@ -19,9 +19,9 @@ import '../../trash/trash.css';
 
 const STATUS_OPTIONS = [
   { value: 'all', label: 'Todos los estados' },
-  { value: 'pendiente', label: 'Pendiente' },
+  { value: 'solicitado', label: 'Solicitado' },
   { value: 'confirmado', label: 'Confirmado' },
-  { value: 'finalizado', label: 'Finalizado' },
+  { value: 'realizado', label: 'Realizado' },
   { value: 'cancelado', label: 'Cancelado' },
 ];
 
@@ -39,6 +39,7 @@ const AppointmentsContainer = () => {
   const [appointmentToEdit, setAppointmentToEdit] = useState(null);
   const [appointmentToDelete, setAppointmentToDelete] = useState(null);
   const [appointmentToCancel, setAppointmentToCancel] = useState(null);
+  const [confirmingId, setConfirmingId] = useState(null);
 
   const userIsAdmin = isAdmin(user?.role);
 
@@ -56,6 +57,7 @@ const AppointmentsContainer = () => {
       return;
     }
 
+    setConfirmingId(appointment.id);
     try {
       await appointmentsApi[statusAction](appointment.id);
       await refreshAppointments();
@@ -65,6 +67,8 @@ const AppointmentsContainer = () => {
         variant: 'danger',
         message: statusError.message || 'No se pudo actualizar el turno.',
       });
+    } finally {
+      setConfirmingId(null);
     }
   };
 
@@ -233,6 +237,7 @@ const AppointmentsContainer = () => {
                   key={appointment.id}
                   appointment={appointment}
                   user={user}
+                  confirming={confirmingId === appointment.id}
                   onStatus={handleStatus}
                   onCancel={setAppointmentToCancel}
                   onEdit={setAppointmentToEdit}
@@ -259,6 +264,7 @@ const AppointmentsContainer = () => {
                     <AppointmentItem
                       key={appointment.id}
                       appointment={appointment}
+                      confirming={confirmingId === appointment.id}
                       onStatus={handleStatus}
                       onCancel={setAppointmentToCancel}
                       onEdit={setAppointmentToEdit}

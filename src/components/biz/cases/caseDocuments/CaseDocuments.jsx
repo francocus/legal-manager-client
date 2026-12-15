@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Form, Modal } from 'react-bootstrap';
+import { Form, Modal, Spinner } from 'react-bootstrap';
 import { documentsApi } from '../../../services/api/documentsApi';
 import {
   DOCUMENT_TYPE_OPTIONS,
@@ -26,6 +26,7 @@ const CaseDocuments = ({ legalCase, currentUser }) => {
   const [uploading, setUploading] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [downloadingId, setDownloadingId] = useState(null);
   const [typeValue, setTypeValue] = useState('');
   const [file, setFile] = useState(null);
   const [fileInputKey, setFileInputKey] = useState(0);
@@ -182,6 +183,7 @@ const CaseDocuments = ({ legalCase, currentUser }) => {
   };
 
   const handleDownload = async (doc) => {
+    setDownloadingId(doc.id);
     try {
       const { blob, fileName } = await documentsApi.download(doc.id);
       const url = URL.createObjectURL(blob);
@@ -194,6 +196,8 @@ const CaseDocuments = ({ legalCase, currentUser }) => {
       URL.revokeObjectURL(url);
     } catch (error) {
       showToast({ variant: 'danger', message: error.message });
+    } finally {
+      setDownloadingId(null);
     }
   };
 
@@ -497,9 +501,17 @@ const CaseDocuments = ({ legalCase, currentUser }) => {
                   <button
                     type="button"
                     className="app-button app-button--secondary"
+                    disabled={downloadingId === doc.id}
                     onClick={() => handleDownload(doc)}
                   >
-                    Descargar
+                    {downloadingId === doc.id ? (
+                      <>
+                        <Spinner animation="border" size="sm" className="me-1" aria-hidden="true" />
+                        Descargando...
+                      </>
+                    ) : (
+                      'Descargar'
+                    )}
                   </button>
                   {canWrite ? (
                     <button

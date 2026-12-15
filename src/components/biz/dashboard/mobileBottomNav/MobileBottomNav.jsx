@@ -95,21 +95,22 @@ const MobileBottomNav = ({ role }) => {
               </button>
             </div>
             <div className="mobile-sheet__list">
-              {ADMIN_MORE_ITEMS.map(({ to, label, description, Icon }) => {
-                const active = location.pathname.startsWith(to);
+              {ADMIN_MORE_ITEMS.map((entry) => {
+                const active = location.pathname.startsWith(entry.to);
+                const ItemIcon = entry.Icon;
                 return (
                   <button
-                    key={to}
+                    key={entry.to}
                     type="button"
                     className={`mobile-sheet__item${active ? ' is-active' : ''}`}
-                    onClick={() => handleMoreNavigate(to)}
+                    onClick={() => handleMoreNavigate(entry.to)}
                   >
                     <span className="mobile-sheet__item-icon">
-                      <Icon size={20} />
+                      <ItemIcon size={20} />
                     </span>
                     <span className="mobile-sheet__item-copy">
-                      <strong>{label}</strong>
-                      <span>{description}</span>
+                      <strong>{entry.label}</strong>
+                      <span>{entry.description}</span>
                     </span>
                     <ChevronRight size={18} className="mobile-sheet__item-arrow" />
                   </button>
@@ -121,19 +122,22 @@ const MobileBottomNav = ({ role }) => {
       )}
 
       <nav className="mobile-bottom-nav" aria-label="Navegación móvil">
-        {items.map(({ to, label, Icon }) => (
-          <NavLink
-            key={to}
-            to={to}
-            className={({ isActive }) => `mobile-bottom-nav__item${isActive ? ' is-active' : ''}`}
-            onClick={() => setMoreOpen(false)}
-          >
-            <span className="mobile-bottom-nav__icon">
-              <Icon size={20} strokeWidth={2.1} />
-            </span>
-            <span className="mobile-bottom-nav__label">{label}</span>
-          </NavLink>
-        ))}
+        {items.map((item) => {
+          const NavIcon = item.Icon;
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) => `mobile-bottom-nav__item${isActive ? ' is-active' : ''}`}
+              onClick={() => setMoreOpen(false)}
+            >
+              <span className="mobile-bottom-nav__icon">
+                <NavIcon size={20} strokeWidth={2.1} />
+              </span>
+              <span className="mobile-bottom-nav__label">{item.label}</span>
+            </NavLink>
+          );
+        })}
 
         {isAdminRole && (
           <button

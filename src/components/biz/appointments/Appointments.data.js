@@ -43,9 +43,9 @@ export const getStatusClass = (status) => {
   const normalizedStatus = normalizeText(status).replace(/\s+/g, '-');
   if (normalizedStatus === 'audiencia') return 'is-hearing';
   if (normalizedStatus === 'confirmado') return 'is-confirmed';
-  if (normalizedStatus === 'pendiente') return 'is-pending';
-  if (normalizedStatus === 'cancelado') return 'is-cancelled';
-  if (['finalizado', 'completado', 'vencimiento'].includes(normalizedStatus)) return 'is-finished';
+  if (normalizedStatus === 'solicitado' || normalizedStatus === 'pendiente') return 'is-pending';
+  if (normalizedStatus === 'cancelado' || normalizedStatus === 'vencimiento') return 'is-cancelled';
+  if (['realizado', 'finalizado', 'completado'].includes(normalizedStatus)) return 'is-finished';
   return '';
 };
 
@@ -53,11 +53,16 @@ export const getAppointmentAccent = (appointment) => {
   if (appointment?.kind === 'deadline') return 'is-danger';
   if (appointment?.kind === 'hearing') return 'is-info';
   const normalizedStatus = normalizeText(appointment.status);
-  // Status palette: confirmado = green (is-primary), pendiente = amber,
-  // cancelado = grey, finalizado = red. The same accents drive the calendar.
-  if (normalizedStatus === 'pendiente') return 'is-warning';
-  if (normalizedStatus === 'cancelado') return 'is-muted';
-  if (normalizedStatus === 'finalizado' || normalizedStatus === 'completado') return 'is-danger';
+  // Status palette: confirmado = green (is-primary), solicitado = amber (is-warning),
+  // cancelado = red (is-danger), realizado = blue (is-info).
+  if (normalizedStatus === 'solicitado' || normalizedStatus === 'pendiente') return 'is-warning';
+  if (normalizedStatus === 'cancelado') return 'is-danger';
+  if (
+    normalizedStatus === 'realizado' ||
+    normalizedStatus === 'finalizado' ||
+    normalizedStatus === 'completado'
+  )
+    return 'is-info';
   return 'is-primary';
 };
 
@@ -67,7 +72,7 @@ export const getAppointmentAccent = (appointment) => {
 export const mapAppointment = (appointment = {}, userNames = {}, caseNumbers = {}) => {
   const time = appointment.time ? String(appointment.time).slice(0, 5) : '';
   const endTime = appointment.endTime ? String(appointment.endTime).slice(0, 5) : '';
-  const rawStatus = appointment.effectiveStatus ?? appointment.status ?? 'pendiente';
+  const rawStatus = appointment.effectiveStatus ?? appointment.status ?? 'solicitado';
   const status = typeof rawStatus === 'string' ? rawStatus.toLowerCase() : String(rawStatus);
 
   return {

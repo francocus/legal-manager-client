@@ -13,7 +13,7 @@ import NewCase from '../newCase/NewCase';
 import CasesItem from '../casesItem/CasesItem';
 import CasesSearch from '../casesSearch/CasesSearch';
 import { CASE_STATUS_OPTIONS, getStatusClass, getStatusLabel } from '../Cases.data';
-import { ROLES, isAdmin, isLawyer } from '../../../services/consts/roles';
+import { ROLES, isAdmin } from '../../../services/consts/roles';
 import { CASE_REQUIREMENT_TEMPLATES } from '../../../services/demo/cantoriDemoStore';
 import '../cases.css';
 import '../../trash/trash.css';

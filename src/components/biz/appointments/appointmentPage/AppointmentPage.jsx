@@ -1,5 +1,5 @@
 import { useContext, useState } from 'react';
-import { Alert, Button, Form, Modal } from 'react-bootstrap';
+import { Alert, Button, Form, Modal, Spinner } from 'react-bootstrap';
 import { Link, useNavigate, useParams } from 'react-router';
 import {
   ArrowLeft,
@@ -37,6 +37,7 @@ const AppointmentPage = () => {
   const { preferences } = usePreferences();
   const { showToast } = useToast();
   const [editing, setEditing] = useState(false);
+  const [updatingStatus, setUpdatingStatus] = useState(null);
   const [editingDetails, setEditingDetails] = useState(false);
   const [savingDetails, setSavingDetails] = useState(false);
   const [detailsForm, setDetailsForm] = useState({
@@ -62,6 +63,7 @@ const AppointmentPage = () => {
       return;
     }
 
+    setUpdatingStatus(status);
     try {
       await appointmentsApi[statusAction](appointment.id);
       await refreshAppointments();
@@ -71,6 +73,8 @@ const AppointmentPage = () => {
         variant: 'danger',
         message: statusError.message || 'No se pudo actualizar el turno.',
       });
+    } finally {
+      setUpdatingStatus(null);
     }
   };
 
@@ -121,7 +125,10 @@ const AppointmentPage = () => {
   if (loading) {
     return (
       <section className="app-page">
-        <p className="app-page__subtitle">Cargando turno...</p>
+        <p className="app-page__subtitle d-flex align-items-center gap-2">
+          <Spinner animation="border" size="sm" aria-hidden="true" />
+          Cargando turno...
+        </p>
       </section>
     );
   }
@@ -144,7 +151,7 @@ const AppointmentPage = () => {
   const clientPhoneDigits = String(clientRecord?.phone ?? '').replace(/[^\d]/g, '');
 
   const displayTitle =
-    appointment.title === 'Solicitud de turno' && status !== 'pendiente'
+    appointment.title === 'Solicitud de turno' && status !== 'solicitado'
       ? appointment.reason || 'Consulta jurídica'
       : appointment.title || appointment.clientName;
 
@@ -186,16 +193,24 @@ const AppointmentPage = () => {
           <span className={`appointment-details__status ${getStatusClass(appointment.status)}`}>
             {appointment.status}
           </span>
-          {canManage && status === 'pendiente' && (
+          {canManage && status === 'solicitado' && (
             <button
               type="button"
               className="app-button app-button--primary"
+              disabled={Boolean(updatingStatus)}
               onClick={() => handleStatus('confirmado')}
             >
-              Confirmar turno
+              {updatingStatus === 'confirmado' ? (
+                <>
+                  <Spinner animation="border" size="sm" className="me-2" aria-hidden="true" />
+                  Confirmando...
+                </>
+              ) : (
+                'Confirmar turno'
+              )}
             </button>
           )}
-          {canManage && status !== 'finalizado' && (
+          {canManage && status !== 'realizado' && (
             <>
               <button
                 type="button"
@@ -213,13 +228,21 @@ const AppointmentPage = () => {
               </button>
             </>
           )}
-          {canManage && status !== 'finalizado' && status !== 'cancelado' && (
+          {canManage && status !== 'realizado' && status !== 'cancelado' && (
             <button
               type="button"
               className="app-button app-button--danger"
+              disabled={Boolean(updatingStatus)}
               onClick={() => handleStatus('cancelado')}
             >
-              Cancelar turno
+              {updatingStatus === 'cancelado' ? (
+                <>
+                  <Spinner animation="border" size="sm" className="me-2" aria-hidden="true" />
+                  Cancelando...
+                </>
+              ) : (
+                'Cancelar turno'
+              )}
             </button>
           )}
         </div>
@@ -251,7 +274,7 @@ const AppointmentPage = () => {
               Unirse a videollamada
             </a>
           )}
-          {canManage && appointment.isVirtual && !appointment.meetingUrl && status !== 'finalizado' && (
+          {canManage && appointment.isVirtual && !appointment.meetingUrl && status !== 'realizado' && (
             <button
               type="button"
               className="app-button app-button--secondary"
@@ -360,7 +383,7 @@ const AppointmentPage = () => {
                   <MessageCircle size={15} /> Recordatorio WhatsApp (24 hs)
                 </a>
               )}
-              {canManage && status !== 'cancelado' && status !== 'finalizado' && (
+              {canManage && status !== 'cancelado' && status !== 'realizado' && (
                 <button
                   type="button"
                   className="app-button app-button--secondary"

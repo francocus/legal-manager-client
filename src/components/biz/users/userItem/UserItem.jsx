@@ -1,4 +1,10 @@
-import { getRoleClass, getActiveClass, getRoleLabel } from '../../users/User.data.js';
+import { Spinner } from 'react-bootstrap';
+import {
+  getRoleClass,
+  getActiveClass,
+  getAccountStatusLabel,
+  getRoleLabel,
+} from '../../users/User.data.js';
 
 const UserItem = ({
   id,
@@ -7,13 +13,16 @@ const UserItem = ({
   email,
   role,
   active,
+  emailConfirmed = true,
+  verifying = false,
+  onVerify,
   onEdit,
   onDelete,
   onSelect,
   isCurrentUser,
 }) => {
   const handleRowClick = onSelect
-    ? () => onSelect({ id, name, dni, email, role, active })
+    ? () => onSelect({ id, name, dni, email, role, active, emailConfirmed })
     : undefined;
 
   return (
@@ -34,13 +43,36 @@ const UserItem = ({
       <td className="user-cell user-cell--muted">{email}</td>
 
       <td className="user-cell">
-        <span className={`user-chip user-chip--status ${getActiveClass(active)}`}>
-          {active ? 'activo' : 'inactivo'}
+        <span
+          className={`user-chip user-chip--status ${getActiveClass(active, emailConfirmed)}`}
+        >
+          {getAccountStatusLabel(active, emailConfirmed)}
         </span>
       </td>
 
       <td className="user-cell user-cell--actions">
         <div className="user-actions">
+          {active && !emailConfirmed && onVerify ? (
+            <button
+              className="user-action user-action--verify"
+              type="button"
+              title="Verificar cuenta manualmente"
+              aria-label="Verificar cuenta manualmente"
+              disabled={verifying}
+              onClick={(event) => {
+                event.stopPropagation();
+                onVerify(id);
+              }}
+            >
+              {verifying ? (
+                <Spinner animation="border" size="sm" aria-hidden="true" />
+              ) : (
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor">
+                  <path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z" />
+                </svg>
+              )}
+            </button>
+          ) : null}
           <button
             className="user-action user-action--edit"
             type="button"
@@ -48,7 +80,7 @@ const UserItem = ({
             aria-label="Editar usuario"
             onClick={(event) => {
               event.stopPropagation();
-              onEdit?.({ id, name, dni, email, role, active });
+              onEdit?.({ id, name, dni, email, role, active, emailConfirmed });
             }}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">

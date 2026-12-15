@@ -6,6 +6,7 @@ export const mapUser = (user = {}) => ({
   name:
     user.name ?? user.fullName ?? [user.firstName, user.lastName].filter(Boolean).join(' ').trim(),
   active: user.active ?? true,
+  emailConfirmed: user.emailConfirmed ?? true,
   phone: user.phone ?? '',
   address: user.address ?? '',
   barNumber: user.barNumber ?? '',
@@ -34,6 +35,16 @@ export const getRoleClass = (role) => {
   }
 };
 
-export const getActiveClass = (active) => (active ? 'is-active' : 'is-inactive');
+export const getActiveClass = (active, emailConfirmed = true) => {
+  if (!active) return 'is-inactive';
+  if (!emailConfirmed) return 'is-unverified';
+  return 'is-active';
+};
+
+export const getAccountStatusLabel = (active, emailConfirmed = true) => {
+  if (!active) return 'Inactivo';
+  if (!emailConfirmed) return 'Sin verificar';
+  return 'Activo';
+};
 
 export const getRoleLabel = (role) => ROLE_LABELS[role] ?? role;

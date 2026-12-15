@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Alert, Button, Form, Modal } from 'react-bootstrap';
+import { useEffect, useMemo, useState } from 'react';
+import { Alert, Button, Form, Modal, Spinner } from 'react-bootstrap';
 import { MapPin, Video } from 'lucide-react';
 import { ROLES } from '../../../services/consts/roles';
 import {
@@ -8,11 +8,11 @@ import {
   addMonths,
   formatMonthTitle,
   getDateKey,
-  getSunday,
+  getMonday,
   pad,
   parseDate,
 } from '../../calendar/Calendar.data';
-import { DAY_NAMES, SLOTS, MONTH_NAMES } from '../../../services/consts/calendarConsts';
+import { DAY_NAMES, WEEK_DAY_NAMES, SLOTS, MONTH_NAMES } from '../../../services/consts/calendarConsts';
 import { LEGAL_SPECIALTIES, normalizeSpecialty } from '../../../services/consts/specialties';
 import { appointmentsApi } from '../../../services/api/appointmentsApi';
 import { useToast } from '../../../shared/toast/toast.context';
@@ -28,6 +28,20 @@ const emptyForm = {
   meetingUrl: '',
 };
 const todayKey = getDateKey(addDays(new Date(), 1));
+
+const parseLawyerWorkingDays = (lawyer) => {
+  if (!lawyer?.schedule) return new Set([1, 2, 3, 4, 5]);
+  try {
+    const parsed =
+      typeof lawyer.schedule === 'string' ? JSON.parse(lawyer.schedule) : lawyer.schedule;
+    if (Array.isArray(parsed?.days) && parsed.days.length > 0) {
+      return new Set(parsed.days.map(Number));
+    }
+  } catch {
+    // Fallback to Mon-Fri
+  }
+  return new Set([1, 2, 3, 4, 5]);
+};
 
 // Initial form for every open cycle: editing reschedules only (date/time)
 // while creation starts empty, with the abogado's own lawyerId prefilled.
@@ -63,6 +77,7 @@ const NewAppointment = ({
   const [isEdit] = useState(() => Boolean(appointment));
   const [form, setForm] = useState(() => buildInitialForm(appointment, user));
   const [slots, setSlots] = useState([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [calendarMonth, setCalendarMonth] = useState(() => {
@@ -71,26 +86,63 @@ const NewAppointment = ({
   });
 
   useEffect(() => {
+    let active = true;
     const loadSlots = async () => {
       setSlots([]);
-      if (isEdit || !form.lawyerId || !form.date) return;
+      if (isEdit || !form.lawyerId || !form.date) {
+        setLoadingSlots(false);
+        return;
+      }
+      setLoadingSlots(true);
       try {
         const availableSlots = await appointmentsApi.getAvailability(form.lawyerId, form.date);
-        setSlots(availableSlots);
+        if (active) setSlots(availableSlots);
       } catch (_error) {
-        setSlots([]);
+        if (active) setSlots([]);
+      } finally {
+        if (active) setLoadingSlots(false);
       }
     };
 
     loadSlots();
+    return () => {
+      active = false;
+    };
   }, [form.date, form.lawyerId, isEdit]);
 
   const monthStart = calendarMonth;
-  const monthGridStart = getSunday(monthStart);
-  const monthDays = Array.from({ length: 35 }, (_, index) => addDays(monthGridStart, index));
+  const monthGridStart = getMonday(monthStart);
+  const totalCells =
+    addDays(monthGridStart, 35).getMonth() === monthStart.getMonth() ? 42 : 35;
+  const monthDays = Array.from({ length: totalCells }, (_, index) =>
+    addDays(monthGridStart, index),
+  );
   const busyDates = appointments
     .filter(({ lawyerId, status }) => String(lawyerId) === form.lawyerId && status !== 'cancelado')
     .reduce((dates, { date }) => ({ ...dates, [date]: true }), {});
+
+  const selectedLawyer = useMemo(
+    () => (lawyers ?? []).find((l) => String(l.id) === String(form.lawyerId)),
+    [lawyers, form.lawyerId],
+  );
+  const workingDays = useMemo(() => parseLawyerWorkingDays(selectedLawyer), [selectedLawyer]);
+
+  const selectableClients = useMemo(() => {
+    if (user?.role !== 'abogado') return clients ?? [];
+    const linkedIds = new Set();
+    (cases ?? []).forEach((c) => {
+      const matchLawyer =
+        String(c.lawyerId) === String(user.id) ||
+        (c.lawyerIds ?? []).map(String).includes(String(user.id));
+      if (matchLawyer && c.clientId) linkedIds.add(String(c.clientId));
+    });
+    (appointments ?? []).forEach((a) => {
+      if (String(a.lawyerId) === String(user.id) && a.clientId) {
+        linkedIds.add(String(a.clientId));
+      }
+    });
+    return (clients ?? []).filter((c) => linkedIds.has(String(c.id)));
+  }, [user, clients, cases, appointments]);
 
   const selectedClientId = form.clientId || (user?.role === 'cliente' ? user?.id : undefined);
 
@@ -153,7 +205,11 @@ const NewAppointment = ({
       );
       showToast({
         variant: 'success',
-        message: isEdit ? 'Turno actualizado correctamente.' : 'Turno solicitado correctamente.',
+        message: isEdit
+          ? 'Turno actualizado correctamente.'
+          : user?.role === 'cliente'
+            ? 'Turno solicitado correctamente.'
+            : 'Turno agendado y confirmado.',
       });
       onHide();
     } catch (error) {
@@ -194,10 +250,12 @@ const NewAppointment = ({
               <Form.Label>Cliente <span className="text-danger">*</span></Form.Label>
               <Form.Select
                 value={form.clientId || ''}
-                onChange={(event) => setForm({ ...form, clientId: event.target.value })}
+                onChange={(event) =>
+                  setForm({ ...form, clientId: event.target.value, caseId: '' })
+                }
               >
                 <option value="">Seleccionar cliente</option>
-                {clients?.map((client) => (
+                {selectableClients.map((client) => (
                   <option key={client.id} value={client.id}>
                     {client.name}
                   </option>
@@ -213,7 +271,9 @@ const NewAppointment = ({
               <Form.Label>Abogado <span className="text-danger">*</span></Form.Label>
               <Form.Select
                 value={form.lawyerId || ''}
-                onChange={(event) => setForm({ ...form, lawyerId: event.target.value, time: '' })}
+                onChange={(event) =>
+                  setForm({ ...form, lawyerId: event.target.value, date: '', time: '' })
+                }
               >
                 <option value="">Seleccionar abogado</option>
                 {lawyers?.map((lawyer) => (
@@ -340,17 +400,22 @@ const NewAppointment = ({
                   </button>
                 </div>
                 <div className="appointment-request-modal__calendar">
-                  {DAY_NAMES.map((dayName) => (
+                  {WEEK_DAY_NAMES.map((dayName) => (
                     <span key={dayName}>{dayName}</span>
                   ))}
                   {monthDays.map((date) => {
                     const dateKey = getDateKey(date);
+                    const dayOfWeek = date.getDay();
+                    const isSunday = dayOfWeek === 0;
+                    const isLawyerAvailable = form.lawyerId ? workingDays.has(dayOfWeek) : false;
+                    const isDisabled = dateKey < todayKey || isSunday || !isLawyerAvailable;
+                    const isOutOfMonth = date.getMonth() !== monthStart.getMonth();
                     return (
                       <button
                         key={dateKey}
                         type="button"
-                        disabled={dateKey < todayKey}
-                        className={`${form.date === dateKey ? 'is-selected' : ''} ${busyDates[dateKey] ? 'has-appointments' : ''} ${date.getMonth() !== monthStart.getMonth() || dateKey < todayKey ? 'is-muted' : ''}`}
+                        disabled={isDisabled}
+                        className={`${form.date === dateKey ? 'is-selected' : ''} ${busyDates[dateKey] ? 'has-appointments' : ''} ${isOutOfMonth || isDisabled ? 'is-muted' : ''}`}
                         onClick={() => setForm({ ...form, date: dateKey, time: '' })}
                       >
                         {date.getDate()}
@@ -369,7 +434,12 @@ const NewAppointment = ({
                 ) : (
                   <span>Selecciona una fecha</span>
                 )}
-                {slots.length ? (
+                {loadingSlots ? (
+                  <p className="d-flex align-items-center gap-2">
+                    <Spinner animation="border" size="sm" aria-hidden="true" />
+                    Cargando horarios...
+                  </p>
+                ) : slots.length ? (
                   slots.map((slot) => (
                     <label key={slot} className={form.time === slot ? 'is-selected' : ''}>
                       <span>{slot}</span>

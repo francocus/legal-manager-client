@@ -77,7 +77,14 @@ export const casesApi = {
     apiRequest(`/case/${id}/status`, {
       method: 'PATCH',
       body: {
-        status: { activo: 'Activo', pendiente: 'Pendiente', cerrado: 'Cerrado' }[status] ?? status,
+        status:
+          {
+            entramite: 'EnTramite',
+            iniciado: 'Iniciado',
+            cerrado: 'Cerrado',
+            activo: 'EnTramite',
+            pendiente: 'Iniciado',
+          }[status] ?? status,
       },
     }),
 

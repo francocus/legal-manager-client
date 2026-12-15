@@ -282,7 +282,7 @@ const CalendarContainer = () => {
           </button>
           <span className="calendar-legend-static">
             <span className="calendar-legend-dot calendar-legend-dot--pending" />
-            Turnos pendientes
+            Turnos solicitados
           </span>
           <button
             type="button"

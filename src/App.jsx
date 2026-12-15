@@ -20,6 +20,7 @@ import CasePage from './components/biz/cases/casePage/CasePage.jsx';
 import ClientsContainer from './components/biz/clients/clientsContainer/ClientsContainer.jsx';
 import ClientPage from './components/biz/clients/clientPage/ClientPage.jsx';
 import UsersContainer from './components/biz/users/usersContainer/UsersContainer.jsx';
+import LawyerPage from './components/biz/users/lawyerPage/LawyerPage.jsx';
 import TurnosPapelera from './components/biz/trash/papeleras/turnosPapelera/TurnosPapelera.jsx';
 import ExpedientesPapelera from './components/biz/trash/papeleras/expedientesPapelera/ExpedientesPapelera.jsx';
 import ClientesPapelera from './components/biz/trash/papeleras/clientesPapelera/ClientesPapelera.jsx';
@@ -103,6 +104,14 @@ function App() {
             element={
               <Protected allowedRoles={[ROLES.ADMIN]}>
                 <UsersContainer />
+              </Protected>
+            }
+          />
+          <Route
+            path="users/:userId"
+            element={
+              <Protected allowedRoles={[ROLES.ADMIN]}>
+                <LawyerPage />
               </Protected>
             }
           />

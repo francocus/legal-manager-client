@@ -1,6 +1,6 @@
 export const CASE_STATUS_OPTIONS = [
-  { value: 'activo', label: 'Activo' },
-  { value: 'pendiente', label: 'Pendiente' },
+  { value: 'entramite', label: 'En trámite' },
+  { value: 'iniciado', label: 'Iniciado' },
   { value: 'cerrado', label: 'Cerrado' },
 ];
 
@@ -63,7 +63,7 @@ export const mapCase = (legalCase = {}, userNames = {}) => {
     area: legalCase.area ?? '',
     // The backend serializes enums as their member name ("Cerrado"), while
     // the UI speaks lowercase everywhere (guards, selects, filters).
-    status: String(legalCase.status ?? 'activo').toLowerCase(),
+    status: String(legalCase.status ?? 'entramite').toLowerCase(),
     startDate: legalCase.startDate ?? '',
     lastUpdate: legalCase.lastUpdate ?? '',
     closingDate: legalCase.closingDate ?? '',
@@ -104,12 +104,16 @@ export const getStatusClass = (status = '') => {
     .replace(/\s+/g, '-');
 
   switch (normalizedStatus) {
+    case 'entramite':
+    case 'en-tramite':
     case 'activo':
     case 'abierto':
       return 'is-active';
+    case 'iniciado':
     case 'pendiente':
       return 'is-pending';
     case 'cerrado':
+    case 'realizado':
     case 'finalizado':
     case 'archivado':
       return 'is-closed';
@@ -129,14 +133,19 @@ export const getStatusLabel = (status = '') => {
     .replace(/\s+/g, '-');
 
   switch (normalizedStatus) {
+    case 'entramite':
+    case 'en-tramite':
     case 'activo':
     case 'abierto':
-      return 'Activo';
+      return 'En trámite';
+    case 'iniciado':
     case 'pendiente':
-      return 'Pendiente';
+      return 'Iniciado';
     case 'cerrado':
-    case 'finalizado':
       return 'Cerrado';
+    case 'realizado':
+    case 'finalizado':
+      return 'Realizado';
     case 'archivado':
       return 'Archivado';
     case 'cancelado':

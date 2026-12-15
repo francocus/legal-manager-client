@@ -14,6 +14,7 @@ import UserItem from '../userItem/UserItem';
 import UsersSearch from '../usersSearch/UsersSearch';
 import { ROLES } from '../../../services/consts/roles';
 import '../users.css';
+import '../../cases/cases.css';
 import '../../trash/trash.css';
 
 const STAFF_ROLES = [ROLES.ADMIN, ROLES.ABOGADO];
@@ -32,6 +33,8 @@ const UsersContainer = () => {
 
   const [searchUser, setSearchUser] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [verifyingId, setVerifyingId] = useState(null);
   const [showNewUser, setShowNewUser] = useState(false);
   const [userToEdit, setUserToEdit] = useState(null);
   const [userToDelete, setUserToDelete] = useState(null);
@@ -87,11 +90,34 @@ const UsersContainer = () => {
     }
   };
 
+  const handleVerifyUser = async (id) => {
+    setVerifyingId(id);
+    try {
+      await usersApi.confirmEmailByAdmin(id);
+      await refreshUsers();
+      await refreshLawyers();
+      showToast({ variant: 'success', message: 'Cuenta verificada correctamente.' });
+    } catch (verifyError) {
+      showToast({
+        variant: 'danger',
+        message: verifyError.message || 'No se pudo verificar la cuenta.',
+      });
+    } finally {
+      setVerifyingId(null);
+    }
+  };
+
   const filteredUsers = users.filter((user) => {
     if (!STAFF_ROLES.includes(user.role)) {
       return false;
     }
     if (roleFilter !== 'all' && user.role !== roleFilter) {
+      return false;
+    }
+    if (statusFilter === 'verified' && !user.emailConfirmed) {
+      return false;
+    }
+    if (statusFilter === 'unverified' && user.emailConfirmed) {
       return false;
     }
     const lowerSearch = searchUser.toLowerCase();
@@ -102,33 +128,25 @@ const UsersContainer = () => {
     );
   });
 
+  const hasActiveFilters =
+    Boolean(searchUser.trim()) || roleFilter !== 'all' || statusFilter !== 'all';
+
   return (
-    <section className="users-panel">
+    <section className="users-panel users-panel--admin">
       <header className="users-header">
         <div className="users-header__copy">
           <p>Gestión de usuarios</p>
-          <h2>Gestión de usuarios</h2>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+            <h2>Gestión de usuarios</h2>
+            {!loading && (
+              <span className="cases-count-pill">
+                {filteredUsers.length} {filteredUsers.length === 1 ? 'usuario' : 'usuarios'}
+              </span>
+            )}
+          </div>
         </div>
 
         <div className="users-header__controls">
-          <select
-            className="users-filter"
-            value={roleFilter}
-            onChange={(event) => setRoleFilter(event.target.value)}
-            aria-label="Filtrar por rol"
-          >
-            <option value="all">Todos los roles</option>
-            {STAFF_ROLE_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-
-          <div className="users-search-wrap">
-            <UsersSearch onSearch={setSearchUser} />
-          </div>
-
           <button
             type="button"
             className="trash-entry-button"
@@ -152,6 +170,57 @@ const UsersContainer = () => {
           </Button>
         </div>
       </header>
+
+      <div className="cases-filter-bar">
+        <div className="cases-filter-bar__search">
+          <UsersSearch
+            value={searchUser}
+            onSearch={setSearchUser}
+            placeholder="Buscar por nombre, DNI o correo..."
+            ariaLabel="Buscar usuario"
+          />
+        </div>
+        <div className="cases-filter-bar__selects">
+          <select
+            className="users-filter"
+            value={roleFilter}
+            onChange={(event) => setRoleFilter(event.target.value)}
+            aria-label="Filtrar por rol"
+          >
+            <option value="all">Todos los roles</option>
+            {STAFF_ROLE_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className="users-filter"
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.target.value)}
+            aria-label="Filtrar por verificación"
+          >
+            <option value="all">Todos los estados</option>
+            <option value="verified">Activos</option>
+            <option value="unverified">Sin verificar</option>
+          </select>
+
+          {hasActiveFilters && (
+            <button
+              type="button"
+              className="app-button app-button--secondary cases-filter-bar__clear"
+              onClick={() => {
+                setSearchUser('');
+                setRoleFilter('all');
+                setStatusFilter('all');
+              }}
+            >
+              Limpiar
+            </button>
+          )}
+        </div>
+      </div>
 
       {error && (
         <Alert className="users-alert" variant="danger">
@@ -209,7 +278,15 @@ const UsersContainer = () => {
                   email={userEntry.email}
                   role={userEntry.role}
                   active={userEntry.active}
+                  emailConfirmed={userEntry.emailConfirmed}
+                  verifying={verifyingId === userEntry.id}
+                  onVerify={handleVerifyUser}
                   isCurrentUser={userEntry.id === currentUser?.id}
+                  onSelect={
+                    userEntry.role === ROLES.ABOGADO
+                      ? () => navigate(`/dashboard/users/${userEntry.id}`)
+                      : undefined
+                  }
                   onEdit={(selectedUser) => {
                     setShowNewUser(false);
                     setUserToDelete(null);
