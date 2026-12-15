@@ -32,6 +32,7 @@ const UsersContainer = () => {
 
   const [searchUser, setSearchUser] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all');
   const [verifyingId, setVerifyingId] = useState(null);
   const [showNewUser, setShowNewUser] = useState(false);
   const [userToEdit, setUserToEdit] = useState(null);
@@ -111,6 +112,12 @@ const UsersContainer = () => {
     if (roleFilter !== 'all' && user.role !== roleFilter) {
       return false;
     }
+    if (statusFilter === 'verified' && !user.emailConfirmed) {
+      return false;
+    }
+    if (statusFilter === 'unverified' && user.emailConfirmed) {
+      return false;
+    }
     const lowerSearch = searchUser.toLowerCase();
     return (
       (user.name && user.name.toLowerCase().includes(lowerSearch)) ||
@@ -140,6 +147,17 @@ const UsersContainer = () => {
                 {option.label}
               </option>
             ))}
+          </select>
+
+          <select
+            className="users-filter"
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.target.value)}
+            aria-label="Filtrar por verificación"
+          >
+            <option value="all">Todos los estados</option>
+            <option value="verified">Activos</option>
+            <option value="unverified">Sin verificar</option>
           </select>
 
           <div className="users-search-wrap">

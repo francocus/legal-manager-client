@@ -26,6 +26,7 @@ const ClientsContainer = () => {
   const { showToast } = useToast();
 
   const [searchClient, setSearchClient] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
   const [verifyingId, setVerifyingId] = useState(null);
   const [showNewClient, setShowNewClient] = useState(false);
   const [clientToEdit, setClientToEdit] = useState(null);
@@ -117,6 +118,12 @@ const ClientsContainer = () => {
     if (lawyerClientIds && !lawyerClientIds.has(client.id)) {
       return false;
     }
+    if (userIsAdmin && statusFilter === 'verified' && !client.emailConfirmed) {
+      return false;
+    }
+    if (userIsAdmin && statusFilter === 'unverified' && client.emailConfirmed) {
+      return false;
+    }
     return (
       (client.name && client.name.toLowerCase().includes(lowerSearch)) ||
       (client.email && client.email.toLowerCase().includes(lowerSearch)) ||
@@ -133,6 +140,18 @@ const ClientsContainer = () => {
         </div>
 
         <div className="clients-header__controls">
+          {userIsAdmin ? (
+            <select
+              className="users-filter"
+              value={statusFilter}
+              onChange={(event) => setStatusFilter(event.target.value)}
+              aria-label="Filtrar por verificación"
+            >
+              <option value="all">Todos los estados</option>
+              <option value="verified">Activos</option>
+              <option value="unverified">Sin verificar</option>
+            </select>
+          ) : null}
           <div className="users-search-wrap">
             <UsersSearch
               onSearch={setSearchClient}
