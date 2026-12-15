@@ -6,15 +6,18 @@ import TrashActions from '../shared/TrashActions';
 import { SkeletonRows } from '../../../../shared/skeleton/Skeleton';
 import EmptyState from '../../../../shared/emptyState/EmptyState';
 import { getRoleClass, getRoleLabel } from '../../../users/User.data';
+import { ROLES } from '../../../../services/consts/roles';
 import '../../../users/users.css';
 import '../../trash.css';
 
+const STAFF_ROLES = [ROLES.ADMIN, ROLES.ABOGADO];
+
 // Admin papelera for usuarios: mirrors the UsersContainer header and table
-// chrome while listing every trashed user with its role chip.
+// chrome while listing only trashed admins and lawyers (clients have their own trash).
 const UsuariosPapelera = () => {
   const navigate = useNavigate();
   const { trash, loading, error, restore, restoringKey } = useTrash();
-  const users = trash.users;
+  const users = trash.users.filter((entry) => STAFF_ROLES.includes(entry.user?.role));
 
   return (
     <section className="users-panel">

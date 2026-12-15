@@ -65,6 +65,11 @@ const AppointmentDetails = ({
             {showSecondaryReason ? (
               <p className="appointment-ticket__desc">{appointment.title}</p>
             ) : null}
+            {status === 'solicitado' ? (
+              <p className="appointment-ticket__pending-note">
+                Pendiente de confirmación por el abogado
+              </p>
+            ) : null}
           </div>
 
           <div className="appointment-ticket__footer">
