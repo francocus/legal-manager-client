@@ -1034,34 +1034,44 @@ html:has(.dashboard-calendar) {
     flex: 0 1 auto !important;
     min-height: 0 !important;
     max-height: 100% !important;
-    display: flex !important;
-    flex-direction: column !important;
-    overflow: hidden !important;
+    display: block !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
   }
 
   .appointments-table,
   .cases-table,
   .users-table {
-    display: flex !important;
-    flex-direction: column !important;
-    flex: 1 1 auto !important;
-    min-height: 0 !important;
-    overflow: hidden !important;
+    display: table !important;
+    width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
   }
 
   .appointments-table thead,
   .cases-table thead,
   .users-table thead {
-    flex: 0 0 auto !important;
+    display: table-header-group !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 5 !important;
   }
 
   .appointments-table tbody,
   .cases-table tbody,
   .users-table tbody {
-    flex: 1 1 auto !important;
-    min-height: 0 !important;
+    display: table-row-group !important;
     max-height: none !important;
-    overflow-y: auto !important;
+    overflow: visible !important;
+  }
+
+  .appointments-table tbody tr,
+  .cases-table tbody tr,
+  .users-table tbody tr {
+    display: table-row !important;
   }
 
   .appointments-table th,
@@ -1076,5 +1086,27 @@ html:has(.dashboard-calendar) {
   .users-table td {
     padding-top: 11px;
     padding-bottom: 11px;
+  }
+
+  .appointments-table tbody tr:not(:last-child) td,
+  .cases-table tbody tr:not(:last-child) td,
+  .users-table tbody tr:not(:last-child) td {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  [data-bs-theme='light'] .appointments-table tbody tr:not(:last-child) td,
+  [data-bs-theme='light'] .cases-table tbody tr:not(:last-child) td,
+  [data-bs-theme='light'] .users-table tbody tr:not(:last-child) td {
+    border-bottom: 1px solid rgba(15, 23, 32, 0.08);
+  }
+
+  .cases-header,
+  .cases-filter-bar,
+  .appointments-toolbar,
+  .appointments-admin-filterbar,
+  .users-header,
+  .users-admin-filterbar,
+  .clients-header {
+    flex: 0 0 auto;
   }
 }
