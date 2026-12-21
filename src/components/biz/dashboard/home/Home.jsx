@@ -100,7 +100,7 @@ const Home = () => {
 
       {loading ? (
         <p className="app-page__subtitle d-flex align-items-center gap-2">
-          <Spinner animation="border" size="sm" aria-hidden="true" />
+          <Spinner as="span" animation="border" size="sm" aria-hidden="true" />
           Cargando...
         </p>
       ) : (
@@ -217,69 +217,84 @@ const Home = () => {
             </div>
           </div>
 
-          {upcomingHearings.length > 0 && (
-            <div className="app-panel home-panel mt-3">
-              <div className="home-panel-head">
-                <h3 className="app-panel__title">Próximas audiencias y comparecencias</h3>
-                <Link to="/dashboard/calendar">Ver agenda</Link>
-              </div>
-              <ul className="home-list">
-                {upcomingHearings.map((legalCase) => (
-                  <li key={legalCase.id}>
-                    <Link to={`/dashboard/cases/${legalCase.id}`}>
-                      <span className="home-list__date">
-                        {formatDate(legalCase.nextHearingDate, preferences.dateFormat)}
-                        {legalCase.nextHearingTime ? ` · ${legalCase.nextHearingTime} hs` : ''}
-                        {legalCase.nextHearingLocation ? ` · ${legalCase.nextHearingLocation}` : ''}
-                      </span>
-                      <span className="home-list__main">
-                        {legalCase.caseNumber} · {legalCase.title}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          {(upcomingHearings.length > 0 || (isStaff && upcomingDeadlines.length > 0)) && (
+            <div
+              className={`home-panels home-panels--events${
+                upcomingHearings.length > 0 && isStaff && upcomingDeadlines.length > 0
+                  ? ''
+                  : ' home-panels--single'
+              }`}
+            >
+              {upcomingHearings.length > 0 && (
+                <div className="app-panel home-panel">
+                  <div className="home-panel-head">
+                    <h3 className="app-panel__title">Próximas audiencias y comparecencias</h3>
+                    <Link to="/dashboard/calendar">Ver agenda</Link>
+                  </div>
+                  <ul className="home-list">
+                    {upcomingHearings.map((legalCase) => (
+                      <li key={legalCase.id}>
+                        <Link to={`/dashboard/cases/${legalCase.id}`}>
+                          <span className="home-list__date">
+                            {formatDate(legalCase.nextHearingDate, preferences.dateFormat)}
+                            {legalCase.nextHearingTime ? ` · ${legalCase.nextHearingTime} hs` : ''}
+                            {legalCase.nextHearingLocation ? ` · ${legalCase.nextHearingLocation}` : ''}
+                          </span>
+                          <span className="home-list__main">
+                            {legalCase.caseNumber} · {legalCase.title}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
-          {isStaff && upcomingDeadlines.length > 0 && (
-            <div className="app-panel home-panel mt-3">
-              <div className="home-panel-head">
-                <h3 className="app-panel__title">Vencimientos próximos</h3>
-                <Link to="/dashboard/cases">Ver expedientes</Link>
-              </div>
-              <ul className="home-list">
-                {upcomingDeadlines.map((legalCase) => {
-                  const urgency = getDeadlineUrgency(legalCase.criticalDeadlineDate);
-                  return (
-                    <li key={legalCase.id}>
-                      <Link to={`/dashboard/cases/${legalCase.id}`}>
-                        <span className="home-list__date" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <span>{formatDate(legalCase.criticalDeadlineDate, preferences.dateFormat)}</span>
-                          {urgency && (
+              {isStaff && upcomingDeadlines.length > 0 && (
+                <div className="app-panel home-panel">
+                  <div className="home-panel-head">
+                    <h3 className="app-panel__title">Vencimientos próximos</h3>
+                    <Link to="/dashboard/cases">Ver expedientes</Link>
+                  </div>
+                  <ul className="home-list">
+                    {upcomingDeadlines.map((legalCase) => {
+                      const urgency = getDeadlineUrgency(legalCase.criticalDeadlineDate);
+                      return (
+                        <li key={legalCase.id}>
+                          <Link to={`/dashboard/cases/${legalCase.id}`}>
                             <span
-                              style={{
-                                color: urgency.color,
-                                background: urgency.bg,
-                                border: `1px solid ${urgency.border}`,
-                                borderRadius: 999,
-                                padding: '1px 8px',
-                                fontSize: '0.72rem',
-                                fontWeight: 600,
-                              }}
+                              className="home-list__date"
+                              style={{ display: 'flex', alignItems: 'center', gap: 8 }}
                             >
-                              {urgency.badge}
+                              <span>
+                                {formatDate(legalCase.criticalDeadlineDate, preferences.dateFormat)}
+                              </span>
+                              {urgency && (
+                                <span
+                                  style={{
+                                    color: urgency.color,
+                                    background: urgency.bg,
+                                    border: `1px solid ${urgency.border}`,
+                                    borderRadius: 999,
+                                    padding: '1px 8px',
+                                    fontSize: '0.72rem',
+                                    fontWeight: 600,
+                                  }}
+                                >
+                                  {urgency.badge}
+                                </span>
+                              )}
                             </span>
-                          )}
-                        </span>
-                        <span className="home-list__main">
-                          {legalCase.caseNumber} · {legalCase.criticalDeadlineLabel || legalCase.title}
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
+                            <span className="home-list__main">
+                              {legalCase.caseNumber} · {legalCase.criticalDeadlineLabel || legalCase.title}
+                            </span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
             </div>
           )}
 

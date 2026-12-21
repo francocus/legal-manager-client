@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router';
 import ToggleTheme from '../shared/toggleTheme/ToggleTheme.jsx';
+import CantoriMark from '../shared/brand/CantoriMark.jsx';
 import './auth.css';
 
 const AuthLayout = () => (
@@ -11,12 +12,13 @@ const AuthLayout = () => (
       <aside className="auth-aside">
         <div className="auth-brand">
           <span className="auth-mark auth-mark--cantori" aria-hidden="true">
-            <span>C</span>
+            <CantoriMark />
           </span>
           <div className="auth-brand__wordmark">
             <strong>Cantori</strong>
             <span>Abogados</span>
           </div>
+          <span className="auth-brand__divider" aria-hidden="true" />
           <p className="auth-brand__tagline">Estudio jurídico integral · Zona Rosario</p>
         </div>
       </aside>

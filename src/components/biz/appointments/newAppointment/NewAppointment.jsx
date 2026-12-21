@@ -13,7 +13,16 @@ import {
   parseDate,
 } from '../../calendar/Calendar.data';
 import { DAY_NAMES, WEEK_DAY_NAMES, SLOTS, MONTH_NAMES } from '../../../services/consts/calendarConsts';
-import { LEGAL_SPECIALTIES, normalizeSpecialty } from '../../../services/consts/specialties';
+import {
+  LEGAL_SPECIALTIES,
+  normalizeSpecialties,
+  normalizeSpecialty,
+} from '../../../services/consts/specialties';
+
+const formatCaseArea = (area) => {
+  const normalized = normalizeSpecialties(area);
+  return normalized.length ? normalized.join(', ') : String(area ?? '').trim();
+};
 import { appointmentsApi } from '../../../services/api/appointmentsApi';
 import { useToast } from '../../../shared/toast/toast.context';
 
@@ -176,9 +185,9 @@ const NewAppointment = ({
     try {
       setLoading(true);
       const selectedCase = availableCases.find((c) => c.id === form.caseId);
-      const resolvedArea = normalizeSpecialty(
-        form.caseId ? selectedCase?.area : form.area || undefined,
-      );
+      const resolvedArea = form.caseId
+        ? formatCaseArea(selectedCase?.area) || undefined
+        : normalizeSpecialty(form.area) || undefined;
 
       // Creating posts the contract body (no status: the backend computes
       // 'Pendiente') with Guid string ids; editing reschedules only
@@ -304,7 +313,7 @@ const NewAppointment = ({
                 {form.caseId && (
                   <Form.Text className="text-info" style={{ display: 'block', marginTop: 4 }}>
                     Área legal heredada del expediente:{' '}
-                    {normalizeSpecialty(availableCases.find((c) => c.id === form.caseId)?.area) ||
+                    {formatCaseArea(availableCases.find((c) => c.id === form.caseId)?.area) ||
                       'General'}
                   </Form.Text>
                 )}
@@ -436,7 +445,7 @@ const NewAppointment = ({
                 )}
                 {loadingSlots ? (
                   <p className="d-flex align-items-center gap-2">
-                    <Spinner animation="border" size="sm" aria-hidden="true" />
+                    <Spinner as="span" animation="border" size="sm" aria-hidden="true" />
                     Cargando horarios...
                   </p>
                 ) : slots.length ? (

@@ -1332,6 +1332,8 @@
 .appointments-month-event {
   display: block;
   flex: 0 0 auto;
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
   min-height: 24px;
   padding: 4px 7px;
@@ -3229,8 +3231,15 @@
 
 .appt-sync-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.appt-sync-grid > .app-button {
+  min-width: 0;
+  width: 100%;
+  white-space: normal;
+  text-align: center;
 }
 
 .appt-modality-toggle {

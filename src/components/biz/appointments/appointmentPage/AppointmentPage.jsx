@@ -135,7 +135,7 @@ const AppointmentPage = () => {
     return (
       <section className="app-page">
         <p className="app-page__subtitle d-flex align-items-center gap-2">
-          <Spinner animation="border" size="sm" aria-hidden="true" />
+          <Spinner as="span" animation="border" size="sm" aria-hidden="true" />
           Cargando turno...
         </p>
       </section>

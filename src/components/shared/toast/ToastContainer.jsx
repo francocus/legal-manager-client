@@ -4,7 +4,7 @@ import './Toast.css';
 const DARK_VARIANTS = ['success', 'danger', 'primary', 'secondary', 'dark'];
 
 const ToastContainer = ({ toasts, onDismiss }) => (
-  <BootstrapToastContainer position="top-end" className="app-toast-container">
+  <BootstrapToastContainer className="app-toast-container">
     {toasts.map((toast) => (
       <Toast
         key={toast.id}

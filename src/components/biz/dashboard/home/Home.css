@@ -90,7 +90,24 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(10px, 1.2vw, 16px);
   min-height: 0;
-  align-items: start;
+  align-items: stretch;
+}
+
+.home-panels--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.home-panels--events .home-list a {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.home-panels--events .home-list__date,
+.home-panels--events .home-list__main {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .home-panels .app-panel {
@@ -229,7 +246,10 @@
 
 .home-panel-head .app-panel__title {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: clamp(1.1rem, 1.35vw, 1.28rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
 }
 
 .home-panel-head a {
@@ -353,6 +373,96 @@
 [data-bs-theme='light'] .home-profile-prompt .app-button--primary:hover:not(:disabled) {
   background: linear-gradient(135deg, #f8fbfe, #cadce9);
   color: #07090d;
+}
+
+/* Desktop viewport lock: keep Home inside 100dvh with internal scroll per card. */
+@media (min-width: 1101px) {
+  html:has(.home-view),
+  body:has(.home-view) {
+    overflow: hidden !important;
+  }
+
+  .dashboard-shell:has(.home-view) {
+    height: 100dvh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .dashboard-shell:has(.home-view) .dashboard-card {
+    height: 100dvh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    padding-bottom: 14px !important;
+  }
+
+  .dashboard-shell:has(.home-view) .app-page.home-view {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .home-view__header,
+  .home-profile-prompt,
+  .home-stats,
+  .home-view > .app-panel.home-panel {
+    flex: 0 0 auto;
+  }
+
+  .home-view > .app-panel.home-panel.mt-3 {
+    margin-top: 0 !important;
+  }
+
+  .home-panels {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .home-panels .app-panel.home-panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .home-panels .home-panel-head {
+    flex: 0 0 auto;
+  }
+
+  .home-panels .home-recent-cases,
+  .home-panels .home-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    padding-right: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+  }
+
+  .home-panels .home-recent-cases::-webkit-scrollbar,
+  .home-panels .home-list::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .home-panels .home-recent-cases::-webkit-scrollbar-track,
+  .home-panels .home-list::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .home-panels .home-recent-cases::-webkit-scrollbar-thumb,
+  .home-panels .home-list::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.35);
+    border-radius: 999px;
+  }
+
+  .home-panels .home-recent-cases::-webkit-scrollbar-thumb:hover,
+  .home-panels .home-list::-webkit-scrollbar-thumb:hover {
+    background: rgba(148, 163, 184, 0.55);
+  }
 }
 
 /* Narrow screens stack the panels and let the dashboard content scroll. */

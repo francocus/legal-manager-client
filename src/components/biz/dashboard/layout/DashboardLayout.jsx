@@ -4,6 +4,7 @@ import { House } from 'lucide-react';
 import { AuthenticationContext } from '../../../services/auth/authentication.context';
 import { usersApi } from '../../../services/api/usersApi';
 import ToggleTheme from '../../../shared/toggleTheme/ToggleTheme.jsx';
+import CantoriMark from '../../../shared/brand/CantoriMark.jsx';
 import DashboardNav from '../dashboardNav/DashboardNav';
 import MobileBottomNav from '../mobileBottomNav/MobileBottomNav';
 import ProfileMenu from '../profileMenu/ProfileMenu';
@@ -69,7 +70,7 @@ const DashboardLayout = () => {
         <header className="dashboard-header">
           <div className="dashboard-brand">
             <span className="dashboard-brand__mark dashboard-brand__mark--cantori" aria-hidden="true">
-              C
+              <CantoriMark />
             </span>
             <div>
               <p className="dashboard-eyebrow">{EYEBROWS[user?.role] ?? 'Mi panel'}</p>
